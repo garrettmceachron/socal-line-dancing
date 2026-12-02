@@ -755,6 +755,16 @@ var santaclaritaathleticclub = L.marker([34.36499777417042, -118.55448233455203]
 	}
 }).addTo(map);
 
+var sunlandVintage = L.marker([34.178883993097564, -118.8566062822889], {
+	title: 'Sunland Vintage',
+	label: 'Sunland Vintage',
+	startDate: '12/1/2026',
+	labelOptions: {
+	noHide: false
+	}
+}).addTo(map);
+
+
 var showNameYesNo = 0;
 
 function checkNewVenues() {
@@ -838,9 +848,10 @@ function showNames() {
 	hangar24Riverside.bindTooltip('Hangar 24', { permanent: true, direction: 'bottom', offset: [-15, 26] });
 	theArena.bindTooltip('The Arena', { permanent: true, direction: 'top', offset: [-15, -10] });
 	bloomRanch.bindTooltip('Bloom Ranch', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	breakers.bindTooltip('Breakers Sports Bar', { permanent: true, direction: 'top', offset: [-15, -5] });
+	breakers.bindTooltip('Breakers Sports Bar', { permanent: true, direction: 'top', offset: [-15, -15] });
 	santaclaritaathleticclub.bindTooltip('Santa Clarita<br> Athletic Club', { permanent: true, direction: 'bottom', offset: [-15, 40] });
-
+	sunlandVintage.bindTooltip('Sunland Vintage', { permanent: true, direction: 'top', offset: [-15, 0] });	
+	
 	checkNewVenues();
 	
 	showNameYesNo = 1;
@@ -917,6 +928,8 @@ function showNames() {
 	bloomRanch.unbindTooltip();
 	breakers.unbindTooltip();
 	santaclaritaathleticclub.unbindTooltip();
+	sunlandVintage.unbindTooltip();
+
 
 	showNameYesNo = 0;
 	
@@ -1191,7 +1204,7 @@ bloomRanch.bindPopup("<span class='venuePopupTitle'>Bloom Ranch, Acton</b></span
 	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"bloomranch\")'>Watch Videos</button>").addTo(all);
 breakers.bindPopup("<span class='venuePopupTitle'>Breakers Sports Bar, Thousand Oaks</b></span><br>Every Friday</b><br><b>6:30pm - 12:00am</br><b>DJ Josh & DI Dev</b><br><span class='card-tag'>All Ages</span><br><span class='card-tag'>Under 18 With A Parent</span><br><br><a target='_blank' href='https://maps.app.goo.gl/Wdij1wQXYFm4iRTWA'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/dancingwithdev5678/'>Instagram</a>").addTo(all);
 santaclaritaathleticclub.bindPopup("<span class='venuePopupTitle'>Santa Clarita Athletic Club, Newhall</b></span><br>Every Monday</b><br><a target='_blank' href='https://www.instagram.com/dancing_with_katrina/'>Click for Schedule</a><br><b>8:00pm - 10:30pm</br><b>Dancing With Katrina</b><br><span class='card-tag'>All Ages</span><br><span class='card-tag'>Line Dance Lesson at 6:30pm</span><br><br><a target='_blank' href='https://maps.app.goo.gl/nDZ2JgEEGMacL2L36'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/dancing_with_katrina/'>Instagram</a>").addTo(all);
-
+sunlandVintage.bindPopup("<span class='venuePopupTitle'>Sunland Vintage Winery, Thousand Oaks</b></span><br>Every Few Tuesdays</b><br><a target='_blank' href='https://www.facebook.com/profile.php?id=61591496595702'>Click for Schedule</a><br><b>6:00pm - 9:00pm</br><b>Tori Hussey</b><br><span class='card-tag'>Lessons from 6-7pm</span><br><br><a target='_blank' href='https://maps.app.goo.gl/wiL4jVdYSM58kuMS9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.facebook.com/profile.php?id=61591496595702'>Facebook</a>").addTo(all);
 
 var currentZoom = map.getZoom();
 
@@ -1740,6 +1753,14 @@ breakers.on('click', function(e){
 });
 
 santaclaritaathleticclub.on('click', function(e){
+	if (currentZoom < 12)
+    	map.setView(e.target.getLatLng(), markerZoomLevel);
+	else  if (currentZoom == 12 || currentZoom == 13)
+	map.setView(e.target.getLatLng());
+
+});
+
+sunlandVintage.on('click', function(e){
 	if (currentZoom < 12)
     	map.setView(e.target.getLatLng(), markerZoomLevel);
 	else  if (currentZoom == 12 || currentZoom == 13)

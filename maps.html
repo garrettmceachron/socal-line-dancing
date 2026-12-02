@@ -746,11 +746,29 @@ var breakers = L.marker([34.18359085604829, -118.8741983463661], {
 	}
 }).addTo(map);
 
-
-
-
+var santaclaritaathleticclub = L.marker([34.36499777417042, -118.55448233455203], {
+	title: 'Santa Clarita Athletic Club',
+	label: 'Santa Clarita Athletic Club',
+	startDate: '12/2/2026',
+	labelOptions: {
+	noHide: false
+	}
+}).addTo(map);
 
 var showNameYesNo = 0;
+
+function checkNewVenues() {
+	var today = new Date().toLocaleString("en-US", {timeZone: "America/Los_Angeles"});
+		today = new Date(today);	
+
+		map.eachLayer(function(layer){
+			if (layer.options.startDate != null) {
+				var newStartDate = new Date(layer.options.startDate);
+				if (Math.floor((today.getTime() - newStartDate.getTime()) / (60 * 60 * 24 * 1000)) <= 14)
+					layer.setTooltipContent('<span style="color: darkgreen;">NEW</span> ' + layer.getTooltip().getContent());
+			}
+		});
+}
 
 function showNames() {
 	if (showNameYesNo == 0) {
@@ -821,7 +839,10 @@ function showNames() {
 	theArena.bindTooltip('The Arena', { permanent: true, direction: 'top', offset: [-15, -10] });
 	bloomRanch.bindTooltip('Bloom Ranch', { permanent: true, direction: 'bottom', offset: [-15, 26] });
 	breakers.bindTooltip('Breakers Sports Bar', { permanent: true, direction: 'top', offset: [-15, -5] });
+	santaclaritaathleticclub.bindTooltip('Santa Clarita<br> Athletic Club', { permanent: true, direction: 'bottom', offset: [-15, 40] });
 
+	checkNewVenues();
+	
 	showNameYesNo = 1;
 	
 	return;
@@ -895,7 +916,8 @@ function showNames() {
 	theArena.unbindTooltip();
 	bloomRanch.unbindTooltip();
 	breakers.unbindTooltip();
-	
+	santaclaritaathleticclub.unbindTooltip();
+
 	showNameYesNo = 0;
 	
 	return;
@@ -1168,6 +1190,8 @@ theArena.bindPopup("<span class='venuePopupTitle'>The Arena, Simi Valley</b></sp
 bloomRanch.bindPopup("<span class='venuePopupTitle'>Bloom Ranch, Acton</b></span><br>Every Last Saturday of The Month,</b><br><a target='_blank' href='https://www.instagram.com/dancing_with_katrina/'>Click for Schedule</a><br><b>3:00pm - 6:00pm</br><b>Varied DJs & Instructors</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Outdoors</span><br><br><a target='_blank' href='https://maps.app.goo.gl/PA5ZNHkTSpXQwHNo9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/dancing_with_katrina/'>Instagram</a>"
 	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"bloomranch\")'>Watch Videos</button>").addTo(all);
 breakers.bindPopup("<span class='venuePopupTitle'>Breakers Sports Bar, Thousand Oaks</b></span><br>Every Friday</b><br><b>6:30pm - 12:00am</br><b>DJ Josh & DI Dev</b><br><span class='card-tag'>All Ages</span><br><span class='card-tag'>Under 18 With A Parent</span><br><br><a target='_blank' href='https://maps.app.goo.gl/Wdij1wQXYFm4iRTWA'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/dancingwithdev5678/'>Instagram</a>").addTo(all);
+santaclaritaathleticclub.bindPopup("<span class='venuePopupTitle'>Santa Clarita Athletic Club, Newhall</b></span><br>Every Monday</b><br><a target='_blank' href='https://www.instagram.com/dancing_with_katrina/'>Click for Schedule</a><br><b>8:00pm - 10:30pm</br><b>Dancing With Katrina</b><br><span class='card-tag'>All Ages</span><br><span class='card-tag'>Line Dance Lesson at 6:30pm</span><br><br><a target='_blank' href='https://maps.app.goo.gl/nDZ2JgEEGMacL2L36'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/dancing_with_katrina/'>Instagram</a>").addTo(all);
+
 
 var currentZoom = map.getZoom();
 
@@ -1708,6 +1732,14 @@ bloomRanch.on('click', function(e){
 });
 
 breakers.on('click', function(e){
+	if (currentZoom < 12)
+    	map.setView(e.target.getLatLng(), markerZoomLevel);
+	else  if (currentZoom == 12 || currentZoom == 13)
+	map.setView(e.target.getLatLng());
+
+});
+
+santaclaritaathleticclub.on('click', function(e){
 	if (currentZoom < 12)
     	map.setView(e.target.getLatLng(), markerZoomLevel);
 	else  if (currentZoom == 12 || currentZoom == 13)

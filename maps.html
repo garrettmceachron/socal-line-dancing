@@ -40,6 +40,151 @@
 
 </style>
 
+<style>
+
+.card-tag {
+	display: inline-block; position: relative; height: 20px; line-height: 0.1; padding: 13px 5px; text-wrap: none; box-sizing: border-box; border-radius: 22px; text-align: top;
+}
+
+</style>
+
+<script>
+	
+async function getData() {
+  const url = "locations.json";
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Response status: ${response.status}`);
+	  
+    }
+    const result = await response.json();
+ 
+	for(var i = 0; i < result.length; i++) {
+		var jsonObject = result[i];
+		
+		var lowercaseTitle = jsonObject.name;
+		lowercaseTitle = lowercaseTitle.charAt(0).toLowerCase() + lowercaseTitle.substring(1);
+		lowercaseTitle = lowercaseTitle.replaceAll(" ", "").replaceAll(".", "").replaceAll("#", "").replaceAll("'", "").replaceAll("&", "and");
+		
+		const oneToNineVariables = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+		const oneToNineLetters = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']; 
+		
+			for (j = 0; j <= 9; j++)
+				if (lowercaseTitle.charAt(0).includes(oneToNineVariables[j]))
+					lowercaseTitle = lowercaseTitle.replaceAll(oneToNineVariables[j], oneToNineLetters[j]);
+		
+		 
+		
+		var marker = `
+var breakers = L.marker(["LatLng"], {
+		title: 'TITLE',
+		label: 'TITLE',
+		labelOptions: {
+		noHide: false
+	}
+}).addTo(map);`;
+	marker = marker.replaceAll("breakers", lowercaseTitle);
+
+marker = marker.replaceAll('"LatLng"', jsonObject.latlng).replaceAll('TITLE', jsonObject.name.replaceAll("'", ','));
+
+var locationPopup;
+	
+	var transformedTags = [];
+	for (var k = 0; k < jsonObject.tags.length; k++)
+		 transformedTags.push("<span class='card-tag'>" + jsonObject.tags[k] + "</span>");
+		 
+	var videoButton = "";
+	
+	if (jsonObject.videoID != undefined)
+		videoButton = `<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\\"` + jsonObject.videoID + `\\")'>Watch Videos</button>`;
+
+	var locationLinkReference = jsonObject.locationLink.substring(jsonObject.locationLink.indexOf("https://www.") + 12, jsonObject.locationLink.indexOf(".com"));
+		locationLinkReference = locationLinkReference.charAt(0).toUpperCase() + locationLinkReference.substring(1);
+	
+
+	//Set marker popup
+	if (jsonObject.scheduleLink == "")
+		locationPopup = lowercaseTitle + `.bindPopup("<span class='venuePopupTitle'>` + jsonObject.name + `, ` + jsonObject.city + `</b></span><br><span id='ConejoMasonic'>` + jsonObject.day + `</b><br><b>` + jsonObject.time + `</br><b>` + jsonObject.host + `</b><br>` + transformedTags.join(" ") + `<br><br><a target='_blank' href='` +  jsonObject.mapLink + `'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='` + jsonObject.locationLink + `'>` + locationLinkReference +`</a>` + videoButton + `").addTo(all);`;
+	else
+		locationPopup = lowercaseTitle + `.bindPopup("<span class='venuePopupTitle'>` + jsonObject.name + `, ` + jsonObject.city + `</b></span><br>` + jsonObject.day + `</b><br><a href='` + jsonObject.scheduleLink + `' target='_blank'>Click for Schedule</a><br><b>` + jsonObject.time + `</br><b>` + jsonObject.host + `</b><br>` + transformedTags.join(" ") + `<br><br><a target='_blank' href='` +  jsonObject.mapLink + `'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='` + jsonObject.locationLink + `'>` + locationLinkReference +`</a>` + videoButton + `").addTo(all);`
+	
+
+var markerZoom = `
+  ` + lowercaseTitle + `.on('click', function(e){
+	if (currentZoom < 12)
+    	map.setView(e.target.getLatLng(), markerZoomLevel);
+	else  if (currentZoom == 12 || currentZoom == 13)
+		map.setView(e.target.getLatLng());
+
+});`;
+
+
+var tooltip = lowercaseTitle + ".bindTooltip('" + jsonObject.name.replaceAll("'", "\\'") + "', { permanent: true, direction: '" + jsonObject.marker.direction + "', offset: [" + jsonObject.marker.offset + "] });"
+var closeTooltip = lowercaseTitle + ".closeTooltip()";  
+  
+ eval(marker);
+ eval(locationPopup);
+ eval(markerZoom);
+ eval(tooltip);
+}
+  } catch (error) {
+    console.error(error.message);
+  }
+}
+
+getData();
+
+function loadVideo(videoURL) {
+	fetch("locations.json")
+	.then((response) => response.json())
+	.then((data) => {
+
+	
+		for (const keys of data) {
+		
+				
+		if (keys.videoID == videoURL) {
+				document.getElementById("popupDiv").style.display = "block";
+				document.getElementById("popupDiv").classList.add("fadeClass");
+				document.getElementById("instagramVideoBlock").style.display = "none";
+				document.getElementById("cookiesPreview").style.display = "none";
+				document.getElementById("mediaPlayer").style.display = "block";
+				
+			if (window.screen.width > 800 && window.screen.height > 900) {
+				document.getElementById("mediaPlayer").style.height = "650px";
+				document.getElementById("mediaPlayer").style.width = "750px";
+			}
+			else {
+				document.getElementById("mediaPlayer").style.height = "560px";
+				document.getElementById("mediaPlayer").style.width = "335px";
+			}
+	
+				videoURLObject = videoURL.split("/");
+
+			  
+			if (localStorage.getItem("cookies") == 1) {
+				document.getElementById('mediaPlayer').src = "https://www.tiktok.com/player/v1/" + videoURLObject[0] + "?&music_info=1&description=1";
+			}
+			else {
+				document.getElementById("instagramVideoLink").style.display = "none";
+				document.getElementById("mediaPlayer").style.display = "none";
+				document.getElementById("CookiesPreviewLink").href = "https://www.tiktok.com/@" + videoURLObject[1] + "/video/" + videoURLObject[0];
+				document.getElementById("cookiesPreview").style.display = "block";
+			}
+			
+				document.getElementById('dialogTitle').innerHTML = keys.name + "<br>" + keys.city + ", CA" + "<br>Video by <a href='https://www.tiktok.com/@" + videoURLObject[1] + "/video/" + videoURLObject[0] + "' target='_blank'>@" + videoURLObject[1] + " <img src='images/open_in_new_24dp_5985E1_FILL0_wght400_GRAD0_opsz24.svg' style='width: 20px;'></a>";
+				document.getElementById("acceptCookiesPolicy").onclick = function(){localStorage.setItem("cookies", "1"); loadVideo(venueName);};
+				}	
+			  }
+			})
+		 }
+
+
+
+</script>
+
+
 <body class = "pageBackground" style="color: white;">
 	<center>
 	<h1 class="pageTitle">SoCal Line Dancing Map</h1>
@@ -83,23 +228,16 @@
   <span id="instagramVideoBlock" style="display: none; height: 550px; width: 300px; background-color: black;"><a id="instagramVideoLink" href="https://www.instagram.com/p/DVewvyHkjD1/" style="text-decoration: none;" target="_blank"><img src="images/Instagram_Glyph_Gradient.png" style="display: block; width: 100px; position: absolute; right: 100px; margin-top: 50%;"><br><br><span style="text-decoration: underline; position: relative; font-size: 21px; display: block; margin-top: 80%; font-weight: 600;" href="https://www.instagram.com/p/DU6kQy7Apv_/" target="_blank">View Video On Instagram</span><br></span>
   </a><span id="cookiesPreview" style="display: none; height: 550px; width: 300px; background-color: black;"><br><img src="images/icon.png" style="display: block; width: 100px; position: absolute; right: 100px; margin-top: 50%;"><br><br><span style="position: relative; font-size: 20px; display: block; margin-top: 80%; font-weight: 600;"><button id="acceptCookiesPolicy">Accept cookie policy</button><br><a href="cookieprivacypolicy" target="_blank" style="font-size: 20px;">View cookie policy here</a></input><br><br>Or</span><br><a id="CookiesPreviewLink" href="" style="text-decoration: none;" target="_blank"><span style="text-decoration: underline; position: relative; font-size: 21px; display: block; font-weight: 600;" href="https://www.instagram.com/p/DU6kQy7Apv_/" target="_blank">View Video On TikTok</span><br></span>
   </a><button popovertarget="my-dialog" popovertargetaction="hide" style="background-color: black; border: 4px solid black; color: white; font-size: 20px;" onclick="document.getElementById('mediaPlayer').src='null'; document.getElementById('popupDiv').style.display = 'none';">Close</button>
-  <span id="nextVideoButton" onclick="loadVideo('next');" style="position: fixed; right: 12px; top: 45%; color: white; z-index: 99999999999999; font-size: 37px; transform:scale(1.9,3); text-shadow: #000000 0px 0px 4px; cursor: pointer;">></span>
-  <span id="previousVideoButton" onclick="loadVideo('previous');" style="position: fixed; left: 12px; top: 45%; color: white; z-index: 99999999999999; font-size: 37px; transform:scale(1.9,3); text-shadow: #000000 0px 0px 4px; cursor: pointer;"><</span>
-    
+
 </dialog>
-	
-	
 	</center>
 	 
 	 <script>
-
-	 
+	
 	 function NearMe() {
 	map.locate({setView: true, maxZoom: 13});
 	map.on('locationfound', onLocationFound);
 	}
-	
-	
 	
 	function onLocationFound(e) {
     var radius = e.accuracy;
@@ -157,786 +295,24 @@ function nextBaseMap() {
 		document.getElementById("baseMapImage").src = "images/satelliteMap.png";	
 	}
 }
- 
 
-var largerIcon = new L.Icon({
-  iconUrl: 'images/WesternStar.png',
-  iconSize: [41, 41],
-  iconAnchor: [20, 17],
-  popupAnchor: [1, -12],
-  shadowSize: [41, 41]
-});
-
-var upOffsetIcon = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 50],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
-});
-
-var orangeIcon = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-orange.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
-});
-
-var yellowIcon = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-yellow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
-});
-
-var greenIcon = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
-});
-
-var redIcon = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
-});
-
-
-var canyon = L.marker([34.143943, -118.755054], {
-	title: 'The Canyon',
-	label: 'The Canyon',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-var davenbusters = L.marker([34.1815359,-118.8798743,158], {
-	title: 'Dave & Busters',
-	label: 'Dave & Busters',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var tarantulahill = L.marker([34.1790311,-118.8732563,30], {
-	title: 'Tarantula Hill Brewing Co.',
-	label: 'Tarantula Hill Brewing Co.',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var cowboyPalace = L.marker([34.2575305,-118.6015038,816], {
-	title: 'The Cowboy Palace Saloon',
-	label: 'The Cowboy Palace Saloon',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var santaClaritaSportsCenter = L.marker([34.4373292,-118.5794696,209], {
-	title: 'Santa Clarita Sports Center',
-	label: 'Santa Clarita Sports Center',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var redEngine = L.marker([34.3962873,-118.9207023,815], {
-	title: 'Red Engine Brewing Company',
-	label: 'Red Engine Brewing Company',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var venturaMusicHall = L.marker([34.2745958,-119.2730939,105], {
-	title: 'Ventura Music Hall',
-	label: 'Ventura Music Hall',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var conejoValleyLodge = L.marker([34.1714337,-118.8395939,56], {
-	title: 'Conejo Valley Lodge #807',
-	label: 'Conejo Valley Lodge #807',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-
-var magnavinoCellars = L.marker([34.2106546,-119.1429478,35], {
-	title: 'Magnavino Cellars',
-	label: 'Magnavino Cellars',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var streyCellars = L.marker([34.2097398,-119.1426471,134], {
-	title: 'Strey Cellars',
-	label: 'Strey Cellars',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var danceCreations = L.marker([34.273437, -118.781634], {
-	title: 'Dance Creations',
-	label: 'Dance Creations',
-	icon: upOffsetIcon,
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var grillOnTheGreen = L.marker([34.2897912,-118.695882,898], {
-	title: 'Grill On The Green',
-	label: 'Grill On The Green',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var stampede = L.marker([33.49188020674805, -117.14724784845446], {
-	title: 'Stampede',
-	label: 'Stampede',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var westwoodCoast = L.marker([33.64183234492932, -117.9186706476574], {
-	title: 'Westwood Coast',
-	label: 'Westwood Coast',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var theRanch = L.marker([33.81874963801417, -117.8972689049458], {
-	title: 'The Ranch Saloon',
-	label: 'The Ranch Saloon',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var cowboyCountry = L.marker([33.860800304344696, -118.15239411445662], {
-	title: 'Cowboy Country',
-	label: 'Cowboy Country',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var inCahoots = L.marker([33.85799192864458, -117.92070361605482], {
-	title: 'In Cahoots',
-	label: 'In Cahoots',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var whiskey = L.marker([33.93805845678039, -117.54326090255458], {
-	title: 'Whiskey River',
-	label: 'Whiskey River',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var rookiesSportsBar = L.marker([33.18622466617991, -117.32719435144631], {
-	title: 'Rookies Sports Bar',
-	label: 'Rookies Sports Bar',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);  
-
-var seaSaltHonkyTonk = L.marker([33.69954130023638, -118.05150755492039], {
-	title: 'Sea Salt Honky Tonk',
-	label: 'Sea Salt Honky Tonk',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var montanas = L.marker([34.1061380610387, -117.81782080328573], {
-	title: 'Montana\'s Country Nightclub',
-	label: 'Montana\'s Country Nightclub',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var desert5spot = L.marker([34.09968110691803, -118.3317326522821], {
-	title: 'Desert 5 Spot',
-	label: 'Desert 5 Spot',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var eastwoodLa = L.marker([34.06305515327709, -118.30930211158041], {
-	title: 'Eastwood',
-	label: 'Eastwood',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var bigshotsBilliards = L.marker([33.6214641004414, -117.69886246298191], {
-	title: 'Bigshots Billiards',
-	label: 'Bigshots Billiards',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var momSaidYes = L.marker([33.817312794455326, -118.3612835377786], {
-	title: 'Mom Said Yes',
-	label: 'Mom Said Yes',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var gaslamp = L.marker([33.76716913761, -118.11631554744734], {
-	title: 'Gaslamp',
-	label: 'Gaslamp',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var havenCityMarket = L.marker([34.10010920058256, -117.57444830872583], {
-	title: 'Haven City',
-	label: 'Haven City',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var mickysWeho = L.marker([34.08546904983945, -118.3838600705697], {
-	title: 'Micky\'s Weho',
-	label: 'Micky\'s Weho',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var lakesideCMF = L.marker([34.381946430960554, -118.53076098490874], {
-	title: 'Lakeside',
-	label: 'Lakeside',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var whoopAxeLakeForest = L.marker([33.61325712999223, -117.70470431333588], {
-	title: 'Whoop Axe',
-	label: 'Whoop Axe',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var renegadeCountry = L.marker([32.84598148357366, -116.87285477084463], {
-	title: 'Renegade Country',
-	label: 'Renegade Country',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var moonshineBeach = L.marker([32.798017683294475, -117.24838809092012], {
-	title: 'Moonshine Beach',
-	label: 'Moonshine Beach',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var moonshineFlats = L.marker([32.7089603381728, -117.15849663704785], {
-	title: 'Moonshine Flats',
-	label: 'Moonshine Flats',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var whiskeyGirl = L.marker([32.71275803947574, -117.16033508009554], {
-	title: 'Whiskey Girl',
-	label: 'Whiskey Girl',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var bnsBrewing = L.marker([32.84638871164545, -116.95843065920441], {
-	title: 'BNS Brewing Co.',
-	label: 'BNS Brewing Co.',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var nightLizardBrew = L.marker([34.417834583130706, -119.69723217213578], {
-	title: 'Night Lizard Brewing',
-	label: 'Night Lizard Brewing',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var santaBarbaraElksLodge = L.marker([34.44247705745164, -119.81881624813582], {
-	title: 'Santa Barbara Elks Lodge',
-	label: 'Santa Barbara Elks Lodge',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var hangar24OC = L.marker([33.68547944435984, -117.84790841675131], {
-	title: 'Hangar 24',
-	label: 'Hangar 24',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var shindigs = L.marker([33.88959644227846, -117.32487288592647], {
-	title: 'Shindigs Country',
-	label: 'Shindigs Country',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var brunosBarAndGrill = L.marker([33.659143587021916, -118.00027300614771], {
-	title: 'Bruno\'s',
-	label: 'Bruno\'s',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var buckleAndBoots = L.marker([34.69741935109846, -118.14263177959529], {
-	title: 'Buckle And Boots',
-	label: 'Buckle And Boots',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var swallowsInn = L.marker([33.501183953866786, -117.66249747613728], {
-	title: 'Swallow\'s Inn',
-	label: 'Swallow\'s Inn',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var luckyLukeSantaClarita = L.marker([34.45852309769956, -118.57991857715686], {
-	title: 'Lucky Luke Santa Clarita',
-	label: 'Lucky Luke Santa Clarita',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var luckyLukePalmdale = L.marker([34.61609061273855, -118.14116101758206], {
-	title: 'Lucky Luke Palmdale',
-	label: 'Lucky Luke Palmdale',
-	
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var burbankVFW = L.marker([34.1767755489905, -118.31976333208887], {
-	title: 'Burbank VFW',
-	label: 'Burbank VFW',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var precinct = L.marker([34.04981128722139, -118.24933957044803], {
-	title: 'Precinct',
-	label: 'Precinct',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var whiskeyRepublic = L.marker([34.05790490058466, -117.18123761637366], {
-	title: 'Whiskey Republic',
-	label: 'Whiskey Republic',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var farmakisFarms = L.marker([33.52803685694251, -117.67167797086661], {
-	title: 'Farmakis Farms',
-	label: 'Farmakis Farms',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var projectBarley = L.marker([33.789262410939884, -118.32316204043856], {
-	title: 'Project Barley',
-	label: 'Project Barley',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var saddleSoreNorco = L.marker([33.93873940337182, -117.52906257326853], {
-	title: 'Saddle Sore',
-	label: 'Saddle Sore',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var secondFloor = L.marker([33.65778727054364, -118.00095784309143], {
-	title: '2nd Floor',
-	label: '2nd Floor',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var mavericksClub = L.marker([32.796940800412614, -117.25455968282799], {
-	title: 'Mavericks Beach Club',
-	label: 'Mavericks Beach Club',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var maverickSaloon = L.marker([33.93785442434831, -117.55694762813357], {
-	title: 'Maverick Saloon',
-	label: 'Maverick Saloon',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var alesmithBrewing = L.marker([32.88819049895642, -117.14984995237307], {
-	title: 'Alesmith Brewing',
-	label: 'Alesmith Brewing',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map); 
-
-var inzaneBrewing = L.marker([33.20276061518543, -117.24184505512423], {
-	title: 'Inzane Brewing',
-	label: 'Inzane Brewing',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var losGlobos = L.marker([34.083918817804566, -118.2743400917164], {
-	title: 'Los Globos',
-	label: 'Los Globos',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var theParamount = L.marker([34.044878145767655, -118.20391145126375], {
-	title: 'The Paramount',
-	label: 'The Paramount',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var secondPCH = L.marker([33.75575473235363, -118.10936144731548], {
-	title: '2ND & PCH',
-	label: '2ND & PCH',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var creekside = L.marker([34.44005225414766, -119.77178253116142], {
-	title: 'The Creekside',
-	label: 'The Creekside',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var theBarn = L.marker([34.25154462089485, -118.92147448769454], {
-	title: 'The Barn',
-	label: 'The Barn',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var shootersBarHemet = L.marker([33.74703803895462, -116.97141418523856], {
-	title: 'Shooters Bar',
-	label: 'Shooters Bar',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var tahquitzPines = L.marker([33.75002165032664, -116.70276797857571], {
-	title: 'Tahquitz Pines',
-	label: 'Tahquitz Pines',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var luckyStrikeMoorpark = L.marker([34.2778780469178, -118.87122319029868], {
-	title: 'Lucky Strike',
-	label: 'Lucky Strike',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var hangar24Riverside = L.marker([33.956571771798686, -117.33170367481638], {
-	title: 'Hangar 24',
-	label: 'Hangar 24',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);   
-
-var theArena = L.marker([34.28361306970949, -118.78120077115085], {
-	title: 'The Arena',
-	label: 'The Arena',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var bloomRanch = L.marker([34.46021518811951, -118.1565580258528], {
-	title: 'Bloom Ranch',
-	label: 'Bloom Ranch',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var breakers = L.marker([34.18359085604829, -118.8741983463661], {
-	title: 'Breakers Sports Bar',
-	label: 'Breakers Sports Bar',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var santaclaritaathleticclub = L.marker([34.36499777417042, -118.55448233455203], {
-	title: 'Santa Clarita Athletic Club',
-	label: 'Santa Clarita Athletic Club',
-	startDate: '12/2/2026',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-var sunlandVintage = L.marker([34.178883993097564, -118.8566062822889], {
-	title: 'Sunland Vintage',
-	label: 'Sunland Vintage',
-	startDate: '12/1/2026',
-	labelOptions: {
-	noHide: false
-	}
-}).addTo(map);
-
-
-var showNameYesNo = 0;
-
-function checkNewVenues() {
-	var today = new Date().toLocaleString("en-US", {timeZone: "America/Los_Angeles"});
-		today = new Date(today);	
-
-		map.eachLayer(function(layer){
-			if (layer.options.startDate != null) {
-				var newStartDate = new Date(layer.options.startDate);
-				if (Math.floor((today.getTime() - newStartDate.getTime()) / (60 * 60 * 24 * 1000)) <= 14)
-					layer.setTooltipContent('<span style="color: darkgreen; font-weight: 550;">NEW</span> ' + layer.getTooltip().getContent());
-			}
-		});
-}
+var showTooltip = 1;
 
 function showNames() {
-	if (showNameYesNo == 0) {
-	canyon.bindTooltip('The Canyon', { permanent: true, direction: 'bottom', offset: [-16, 30] });
-	davenbusters.bindTooltip('Dave & Buster\'s', { permanent: true, direction: 'bottom', offset: [-16, 25] });
-	tarantulahill.bindTooltip('Tarantula Hill & Brewing Co.', { permanent: true, direction: 'bottom', offset: [-16, 30] });
-	cowboyPalace.bindTooltip('The Cowboy Palace Saloon', { permanent: true, direction: 'bottom', offset: [-16, 30] });
-	santaClaritaSportsCenter.bindTooltip('Santa Clarita Sports Center', { permanent: true, direction: 'bottom', offset: [-16, 30] });
-	redEngine.bindTooltip('Red Engine Brewing Company', { permanent: true, direction: 'bottom', offset: [-16, 25] });
-	venturaMusicHall.bindTooltip('Ventura Music Hall', { permanent: true, direction: 'bottom', offset: [-16, 25] });
-	conejoValleyLodge.bindTooltip('Conejo Valley Lodge #807', { permanent: true, direction: 'bottom', offset: [-16, 25] });
-	magnavinoCellars.bindTooltip('Magnavino Cellars', { permanent: true, direction: 'bottom', offset: [-16, 25] });
-	streyCellars.bindTooltip('Strey Cellars', { permanent: true, direction: 'bottom', offset: [-16, 25] });
-	danceCreations.bindTooltip('Dance Creations', { permanent: true, direction: 'bottom', offset: [0, 0] });
-	grillOnTheGreen.bindTooltip('Grill On The Green', { permanent: true, direction: 'top', offset: [-16, -5] });
-	stampede.bindTooltip('Stampede', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	westwoodCoast.bindTooltip('Westwood<br> Coast', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	theRanch.bindTooltip('The Ranch Saloon', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	cowboyCountry.bindTooltip('Cowboy Country', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	inCahoots.bindTooltip('In Cahoots', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	whiskey.bindTooltip('Whiskey River', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	rookiesSportsBar.bindTooltip('Rookies Sports Bar', { permanent: true, direction: 'bottom', offset: [-15, 36] });
-	seaSaltHonkyTonk.bindTooltip('Sea Salt Honky Tonk', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	montanas.bindTooltip('Montana\'s', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	desert5spot.bindTooltip('Desert 5 Spot', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	eastwoodLa.bindTooltip('Eastwood', { permanent: true, direction: 'bottom', offset: [-15, 28] });
-	bigshotsBilliards.bindTooltip('Bigshots Billiards', { permanent: true, direction: 'bottom', offset: [-20, 26] });
-	momSaidYes.bindTooltip('Mom Said Yes', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	gaslamp.bindTooltip('Gaslamp', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	havenCityMarket.bindTooltip('Haven City', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	mickysWeho.bindTooltip('Micky\'s', { permanent: true, direction: 'bottom', offset: [-14, -8] });
-	lakesideCMF.bindTooltip('Lakeside', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	whoopAxeLakeForest.bindTooltip('Whoop Axe', { permanent: true, direction: 'bottom', offset: [-20, 46] });
-	renegadeCountry.bindTooltip('Renegade Country', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	moonshineBeach.bindTooltip('Moonshine Beach', { permanent: true, direction: 'bottom', offset: [-15, 16] });	
-	moonshineFlats.bindTooltip('Moonshine Flats', { permanent: true, direction: 'bottom', offset: [-15, 56] });
-	whiskeyGirl.bindTooltip('Whiskey Girl', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	bnsBrewing.bindTooltip('BNS Brewing Co.', { permanent: true, direction: 'bottom', offset: [-15, 52] });
-	nightLizardBrew.bindTooltip('Night Lizard Brewing', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	santaBarbaraElksLodge.bindTooltip('Santa Barbara Elks Lodge', { permanent: true, direction: 'bottom', offset: [-15, 16] });
-	hangar24OC.bindTooltip('Hangar 24', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	shindigs.bindTooltip('Shindigs Country', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	brunosBarAndGrill.bindTooltip('Bruno\'s', { permanent: true, direction: 'bottom', offset: [-15, 31] });
-	buckleAndBoots.bindTooltip('Buckle And Boots', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	swallowsInn.bindTooltip('Swallow\'s Inn', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	luckyLukeSantaClarita.bindTooltip('Lucky Luke', { permanent: true, direction: 'bottom', offset: [-15, 20] });
-	luckyLukePalmdale.bindTooltip('Lucky Luke', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	burbankVFW.bindTooltip('Burbank VFW', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	precinct.bindTooltip('Precinct', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	whiskeyRepublic.bindTooltip('Whiskey Republic', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	farmakisFarms.bindTooltip('Farmakis Farms', { permanent: true, direction: 'bottom', offset: [-15, 26] });	
-	projectBarley.bindTooltip('Project Barley', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	saddleSoreNorco.bindTooltip('Saddle Sore', { permanent: true, direction: 'top', offset: [-15, -11] });
-	secondFloor.bindTooltip('2nd Floor', { permanent: true, direction: 'bottom', offset: [-15, 56] });
-	mavericksClub.bindTooltip('Mavericks Beach Club', { permanent: true, direction: 'bottom', offset: [-15, 46] });
-	maverickSaloon.bindTooltip('Maverick Saloon', { permanent: true, direction: 'bottom', offset: [-15, 56] });
-	alesmithBrewing.bindTooltip('Alesmith Brewing', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	inzaneBrewing.bindTooltip('Inzane Brewing', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	losGlobos.bindTooltip('Los Globos', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	theParamount.bindTooltip('The Paramount', { permanent: true, direction: 'bottom', offset: [-15, 46] });
-	secondPCH.bindTooltip('2ND & PCH', { permanent: true, direction: 'bottom', offset: [-15, 46] });
-	creekside.bindTooltip('The Creekside', { permanent: true, direction: 'top', offset: [-15, -11] });
-	theBarn.bindTooltip('The Barn', { permanent: true, direction: 'bottom', offset: [-16, 25] });
-	shootersBarHemet.bindTooltip('Shooters Bar', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-    tahquitzPines.bindTooltip('Tahquitz Pines', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	luckyStrikeMoorpark.bindTooltip('Lucky Strike', { permanent: true, direction: 'bottom', offset: [-15, 10] });
-	hangar24Riverside.bindTooltip('Hangar 24', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	theArena.bindTooltip('The Arena', { permanent: true, direction: 'top', offset: [-15, -10] });
-	bloomRanch.bindTooltip('Bloom Ranch', { permanent: true, direction: 'bottom', offset: [-15, 26] });
-	breakers.bindTooltip('Breakers Sports Bar', { permanent: true, direction: 'top', offset: [-15, -15] });
-	santaclaritaathleticclub.bindTooltip('Santa Clarita<br> Athletic Club', { permanent: true, direction: 'bottom', offset: [-15, 40] });
-	sunlandVintage.bindTooltip('Sunland Vintage', { permanent: true, direction: 'top', offset: [-15, 0] });	
+	map.eachLayer(function(layer){
+		if (showTooltip == 0)
+			layer.closeTooltip();
+		else
+			layer.openTooltip();
+	});
 	
-	checkNewVenues();
-	
-	showNameYesNo = 1;
-	
-	return;
-	}
-	
-	if (showNameYesNo == 1) {
-	canyon.unbindTooltip();
-	davenbusters.unbindTooltip();
-	tarantulahill.unbindTooltip();
-	cowboyPalace.unbindTooltip();
-	santaClaritaSportsCenter.unbindTooltip();
-	redEngine.unbindTooltip();
-	venturaMusicHall.unbindTooltip();
-	conejoValleyLodge.unbindTooltip();
-	magnavinoCellars.unbindTooltip();
-	streyCellars.unbindTooltip();
-	danceCreations.unbindTooltip();
-	grillOnTheGreen.unbindTooltip();
-	stampede.unbindTooltip();
-	westwoodCoast.unbindTooltip();
-	theRanch.unbindTooltip();
-	cowboyCountry.unbindTooltip();
-	inCahoots.unbindTooltip();
-	whiskey.unbindTooltip();
-	rookiesSportsBar.unbindTooltip();
-	seaSaltHonkyTonk.unbindTooltip();
-	montanas.unbindTooltip();
-	desert5spot.unbindTooltip();
-	eastwoodLa.unbindTooltip();
-	bigshotsBilliards.unbindTooltip();
-	momSaidYes.unbindTooltip();
-	gaslamp.unbindTooltip();
-	havenCityMarket.unbindTooltip();
-	mickysWeho.unbindTooltip();
-	lakesideCMF.unbindTooltip();
-	whoopAxeLakeForest.unbindTooltip();
-	renegadeCountry.unbindTooltip();
-	moonshineBeach.unbindTooltip();
-	moonshineFlats.unbindTooltip();
-	whiskeyGirl.unbindTooltip();
-	bnsBrewing.unbindTooltip();
-	nightLizardBrew.unbindTooltip();
-	santaBarbaraElksLodge.unbindTooltip();
-	hangar24OC.unbindTooltip();
-	shindigs.unbindTooltip();
-	brunosBarAndGrill.unbindTooltip();
-	buckleAndBoots.unbindTooltip();
-	swallowsInn.unbindTooltip();
-	luckyLukeSantaClarita.unbindTooltip();
-	luckyLukePalmdale.unbindTooltip();
-	burbankVFW.unbindTooltip();
-	precinct.unbindTooltip();
-	whiskeyRepublic.unbindTooltip();
-	farmakisFarms.unbindTooltip();
-	projectBarley.unbindTooltip();
-	saddleSoreNorco.unbindTooltip();
-	secondFloor.unbindTooltip();
-	mavericksClub.unbindTooltip();
-	maverickSaloon.unbindTooltip();
-	alesmithBrewing.unbindTooltip();
-	inzaneBrewing.unbindTooltip();
-	losGlobos.unbindTooltip();
-	theParamount.unbindTooltip();
-	secondPCH.unbindTooltip();
-	creekside.unbindTooltip();
-	theBarn.unbindTooltip();
-	shootersBarHemet.unbindTooltip();
-	tahquitzPines.unbindTooltip();
-	luckyStrikeMoorpark.unbindTooltip();
-	hangar24Riverside.unbindTooltip();
-	theArena.unbindTooltip();
-	bloomRanch.unbindTooltip();
-	breakers.unbindTooltip();
-	santaclaritaathleticclub.unbindTooltip();
-	sunlandVintage.unbindTooltip();
-
-
-	showNameYesNo = 0;
-	
-	return;
-	}
+	if (showTooltip == 0)
+		showTooltip = 1;
+	else
+		showTooltip = 0;
 }
 
+showNames();
 
 var all = L.layerGroup().addTo(map);
 
@@ -951,261 +327,6 @@ var showHideAll = 1;
 
 <script>
 
-		  var videoVenueNames = [
-		'venturamusichall',
-		'redengine',
-		'davenbusters',
-	    'tarantulahill',
-		'canyon',
-		'thearena',
-		'dancecreations',
-		'grillonthegreen',
-		'luckystrikemoorpark',
-		'cowboypalacesaloon',
-		'santaclaritasportscenter',
-		'bloomranch',
-		'desert5spot',
-		'montanas',
-	];
-
-	var videoVenueIndex = -1;
-function loadVideo(venueName) {
-		document.getElementById("popupDiv").style.display = "block";
-		document.getElementById("popupDiv").classList.add("fadeClass");
-		document.getElementById("instagramVideoBlock").style.display = "none";
-		document.getElementById("cookiesPreview").style.display = "none";
-		document.getElementById("mediaPlayer").style.display = "block";
-		
-		var videoPlayer = document.getElementById('mediaPlayer');
-		var videoCode = "";
-		var videoUsername = "";
-		
-		if (window.screen.width > 800 && window.screen.height > 900) {
-			document.getElementById("mediaPlayer").style.height = "650px";
-			document.getElementById("mediaPlayer").style.width = "750px";
-		}
-		else {
-			document.getElementById("mediaPlayer").style.height = "560px";
-			document.getElementById("mediaPlayer").style.width = "335px";
-		}
-			
-		
-		if (venueName == "next") {
-		   videoVenueIndex++;
-		   venueName = videoVenueNames[videoVenueIndex];
-		}
-		if (venueName == "previous") {
-		   videoVenueIndex--;
-		   venueName = videoVenueNames[videoVenueIndex];
-		}
-		
-		
-			if (venueName == "davenbusters") {
-					videoCode = "7546717310531276063";
-					document.getElementById('dialogTitle').innerHTML = "Dave & Busters<br>Thousand Oaks, CA";
-					videoUsername = "bootscootinbailey";
-				 }
-			if (venueName == "tarantulahill") {
-					videoCode = "7581044398255918350";
-					document.getElementById('dialogTitle').innerHTML = "Tarantula Hill<br>Thousand Oaks, CA";
-					videoUsername = "dancinwithaves22";
-				 }
-			if (venueName == "canyon") {
-					videoCode = "7528257736186940702";
-					document.getElementById('dialogTitle').innerHTML = "The Canyon<br>Agoura Hills, CA";
-					videoUsername = "mikeyonthefloor";
-				 }
-			if (venueName == "grillonthegreen") {
-					videoCode = "7689680336313224462";
-					document.getElementById('dialogTitle').innerHTML = "Grill On The Green<br>Simi Valley, CA";
-					videoUsername = "xenyeehaw";
-				}	 
-			if (venueName == "redengine") {
-					videoCode = "7587282773044514103";
-					document.getElementById('dialogTitle').innerHTML = "Red Engine Brewing Co.<br>Fillmore, CA";
-					videoUsername = "mikeyonthefloor";
-				 }
-			if (venueName == "venturamusichall") {
-					videoCode = "7677792857721179422";
-					document.getElementById('dialogTitle').innerHTML = "Ventura Music Hall<br>Ventura, CA";
-					videoUsername = "dancinwithaj";
-				 }
-			if (venueName == "santaclaritasportscenter") {
-					videoCode = "7601352791780592926";
-					document.getElementById('dialogTitle').innerHTML = "Santa Clarita Sports Center<br>Santa Clarita, CA";
-					videoUsername = "katrinanichols0";
-				}
-			if (venueName == "montanas") {
-					videoCode = "7661369695651613965";
-					document.getElementById('dialogTitle').innerHTML = "Montana's<br>San Dimas, CA";
-					videoUsername = "lx.palafox";
-				}
-			if (venueName == "desert5spot") {
-					videoCode = "7613551502803619103";
-					videoUsername = "sageisgroovy";
-					document.getElementById('dialogTitle').innerHTML = "Desert 5 Spot<br>Los Angeles, CA";
-				 }
-			if (venueName == "thearena") {
-					videoCode = "7685634342164417823";
-					document.getElementById('dialogTitle').innerHTML = "The Arena<br>Simi Valley, CA";
-					videoUsername = "linedancingwithhay"
-				}
-			if (venueName == "dancecreations") {
-					videoCode = "7637612779049864478";
-					document.getElementById('dialogTitle').innerHTML = "Dance Creations<br>Simi Valley, CA";
-					videoUsername = "bootscootinbailey"
-				}	
-			if (venueName == "luckystrikemoorpark") {
-					videoCode = "7686191508944375053";
-					document.getElementById('dialogTitle').innerHTML = "Lucky Strike<br>Moorpark, CA";
-					videoUsername = "dancewithsagey"
-				}	
-			if (venueName == "bloomranch") {
-					videoCode = "7686328645194943757";
-					document.getElementById('dialogTitle').innerHTML = "Bloom Ranch<br>Acton, CA";
-					videoUsername = "xenyeehaw"
-				}	
-			if (venueName == "cowboypalacesaloon") {
-					videoCode = "7638506941676784926";
-					document.getElementById('dialogTitle').innerHTML = "Cowboy Palace Saloon<br>Chatsworth, CA";
-					videoUsername = "madeleine.quinn"
-				}	
-		
-			videoVenueIndex = videoVenueNames.indexOf(venueName);
-			
-		
-		
-		
-		if (videoVenueIndex <= 0) {
-			document.getElementById("previousVideoButton").style.opacity = "0.35";
-			document.getElementById("previousVideoButton").onclick = "";
-		}
-		else {
-			document.getElementById("previousVideoButton").style.opacity = "1";
-			document.getElementById("previousVideoButton").onclick = function() {loadVideo('previous');};
-		}
-		
-		if (videoVenueIndex >= videoVenueNames.length - 1) {
-			document.getElementById("nextVideoButton").style.opacity = "0.35";
-			document.getElementById("nextVideoButton").onclick = "";
-		}
-		else {
-			document.getElementById("nextVideoButton").style.opacity = "1";
-			document.getElementById("nextVideoButton").onclick = function() {loadVideo('next');};
-		}
-		
-		if (videoVenueIndex == null) {
-			document.getElementById("previousVideoButton").style.display = "none";
-			document.getElementById("nextVideoButton").style.display = "none";
-		}
-		else
-		{
-		 document.getElementById("previousVideoButton").style.display = "block";
-		 document.getElementById("nextVideoButton").style.display = "block";
-		}
-		   
-		   
-		if (localStorage.getItem("cookies") == 1) {
-			document.getElementById('mediaPlayer').src = "https://www.tiktok.com/player/v1/" + videoCode + "?&music_info=1&description=1";
-			}
-		else {
-				document.getElementById("instagramVideoLink").style.display = "none";
-				document.getElementById("mediaPlayer").style.display = "none";
-				document.getElementById("CookiesPreviewLink").href = "https://www.tiktok.com/@" + videoUsername + "/video/" + videoCode;
-				document.getElementById("cookiesPreview").style.display = "block";
-		}
-		
-		if (videoUsername != "")
-				document.getElementById('dialogTitle').innerHTML += "<br>Video by <a href='https://www.tiktok.com/@" + videoUsername + "/video/" + videoCode + "' target='_blank'>@" + videoUsername + " <img src='images/open_in_new_24dp_5985E1_FILL0_wght400_GRAD0_opsz24.svg' style='width: 20px;'></a>";
-		
-		
-		document.getElementById("acceptCookiesPolicy").onclick = function(){localStorage.setItem("cookies", "1"); loadVideo(venueName);};
-	 }	
-
-canyon.bindPopup("<span class='venuePopupTitle'>The Canyon, Agoura Hills</b></span><br>Every Wednesday</b><br><b> 7:00pm - 12:30/1am.</br><b>Borderline Bar</b><br><span class='card-tag'>18+</span>&nbsp<span class='card-tag'>College Night</span><br><br><a target='_blank' href='https://goo.gl/maps/WdHuusJ1DmEngWGT9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/borderlinebar/'>Instagram</a>"
-	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"canyon\")'>Watch Videos</button>").addTo(all);
-davenbusters.bindPopup("<span class='venuePopupTitle'>Dave & Buster's, Thousand Oaks</b></span><br>Every Thursday</b><br><b> 7:00pm - 10:00pm.</br><b>Janice Carnahan</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Free</span><br><br><a target='_blank' href='https://goo.gl/maps/WMdnULtKFuDJFf296'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/dancinjan89/'>Instagram</a>"
-	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"davenbusters\")'>Watch Videos</button>").addTo(all);
-tarantulahill.bindPopup("<span class='venuePopupTitle'>Tarantula Hill Brewing Co., Thousand Oaks</b></span><br>Once a Month on Saturdays,</b><br><a href='https://www.instagram.com/borderlinebar/' target='_blank'>Click for Schedule</a><br><b> 6:00pm - 12:00/1am.</br><b>Borderline Bar</b><br><span class='card-tag'>21+</span>&nbsp<span class='card-tag'>Outdoor Event</span><br><br><a target='_blank' href='https://maps.app.goo.gl/31fAgQSM9AJauomv6'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/borderlinebar/'>Instagram</a>"
-	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"tarantulahill\")'>Watch Videos</button>").addTo(all);
-cowboyPalace.bindPopup("<span class='venuePopupTitle'>The Cowboy Palace Saloon, Chatsworth</b></span><br>Every Wednesday-Sunday</b><br><a target='_blank' href='https://thecowboypalacesaloon.com/'>Click for Schedule</a><br><b> Often starts at 4:30pm or 6:00pm/7:00pm.</b></br><b>Cowboy Palace</b><br><span class='card-tag'>21+</span>&nbsp<span class='card-tag'>Live Music & DJ</span><br><br><a target='_blank' href='https://maps.app.goo.gl/69NiXnSVz59GiE7x9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/cowboypalacesaloon/'>Instagram</a>"
-	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"cowboypalacesaloon\")'>Watch Videos</button>").addTo(all);
-santaClaritaSportsCenter.bindPopup("<span class='venuePopupTitle'>Santa Clarita Sports Center, Santa Clarita</b></span><br>Every Thursday</b><br><b> 7:45pm - 12:00am.</br><b>Borderline Bar</b><br><span class='card-tag'>18+</span>&nbsp<span class='card-tag'>College Night</span><br><br><a target='_blank' href='https://maps.app.goo.gl/HKpDpbRWzV4cc8PD6'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/borderlinesantaclarita/'>Instagram</a>"
-	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"santaclaritasportscenter\")'>Watch Videos</button>").addTo(all);
-redEngine.bindPopup("<span class='venuePopupTitle'>Red Engine Brewing Company, Fillmore</b></span><br>Most Fridays</b><br><b> 7:00pm - 11:00pm.</br><b>Red Engine Brewing</b><br><span class='card-tag'>All Ages</span><br><br><a target='_blank' href='https://maps.app.goo.gl/9ALzWJRgu5z5Kjsu8'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/redenginebrewing/'>Instagram</a>"
-	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"redengine\")'>Watch Videos</button>").addTo(all);
-venturaMusicHall.bindPopup("<span class='venuePopupTitle'>Ventura Music Hall, Ventura</b></span><br>Fridays or Saturdays About Once Every Few Months,</b><br><a target='_blank' href='https://www.venturamusichall.com/events'>Click for Schedule</a><br><b> 8:00pm - 12:00am.</br><b>Neon Moon Country Party</b><br><span class='card-tag'>18+</span><br><br><a target='_blank' href='https://maps.app.goo.gl/wgS5m9yUEXPNpNUE7'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/neonmooncountryparty/'>Instagram</a>"
-	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"venturamusichall\")'>Watch Videos</button>").addTo(all);
-conejoValleyLodge.bindPopup("<span class='venuePopupTitle'>Conejo Valley Lodge #807, Thousand Oaks</b></span><br><span id='ConejoMasonic'>Every Thursday</b><br><b> 6:00pm - 9:30pm.</br><b>Candy Sherwin</b><br><span class='card-tag'>All Ages</span><br><br><a target='_blank' href='https://maps.app.goo.gl/jfDkhAceYknuC4ca9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/candysherwin/'>Instagram</a>").addTo(all);
-magnavinoCellars.bindPopup("<span class='venuePopupTitle'>Magnavino Cellars, Oxnard</b></span><br>Monthly on Fridays,</b><br><a target='_blank' href='https://www.facebook.com/Magnavino'>Click for Schedule</a><br><b> 7:00pm - 10:00pm.</br><b>Varied (Older Live Country Style)</b><br><span class='card-tag'>Live Music (Older Country)</span><br><br><a target='_blank' href='https://maps.app.goo.gl/519NmCHVL3qZkRnz6'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/magnavino_cellars/'>Instagram</a>").addTo(all);
-streyCellars.bindPopup("<span class='venuePopupTitle'>Strey Cellars, Oxnard</b></span><br>Once a Month on Sundays,</b><br><a target='_blank' href='https://www.streycellars.com/event-type-2/barfly/'>Click for Schedule</a><br><b> 2:00pm - 5:00pm.</br><b>Caught Red Handed (Older Live Country Style)</b><br><span class='card-tag'>Live Music (Older Country)</span><br><br><a target='_blank' href='https://maps.app.goo.gl/HgyKovkwrs9Ndfxr8'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/streycellars/'>Instagram</a>").addTo(all);
-danceCreations.bindPopup("<span class='venuePopupTitle'>Dance Creations, Simi Valley</b></span><br>Every Third Sunday</b><br><b> 5:00pm - 8:00pm.</br><b>Roanna Battocchio</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Int. Advanced Only</span><br><br><a target='_blank' href='https://maps.app.goo.gl/5AZLpLqANhaoDE368'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/roannabattocchio/'>Instagram</a>"
-	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"dancecreations\")'>Watch Videos</button>").addTo(all);
-grillOnTheGreen.bindPopup("<span class='venuePopupTitle'>Grill On The Green, Simi Valley</b></span><br>Every Wednesday</b><br><b> 6:00pm - 8:00pm.</br><b>Varied</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Free</span><br><br><a target='_blank' href='https://maps.app.goo.gl/yh9NKW1QMrYNhxf99'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/countryrosedancers/'>Instagram</a>"
-	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"grillonthegreen\")'>Watch Videos</button>").addTo(all);
-stampede.bindPopup("<span class='venuePopupTitle'>Stampede, Temecula</b></span><br>Every Thursday through Saturday</b><br><a target='_blank' href='https://www.instagram.com/temeculastampede/'>Click for Schedule</a><br><b> Times Vary Per Day</br><b>Stampede</b><br><span class='card-tag'>18+ Thursday\'s</span><br><span class='card-tag'>21+ Fri/Sat.</span><br><span class='card-tag'>SoCal\'s Largest Line Dancing</span><br><br><a target='_blank' href='https://maps.app.goo.gl/SpzdoTPcz2dWWjL77'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/temeculastampede/'>Instagram</a>").addTo(all);
-westwoodCoast.bindPopup("<span class='venuePopupTitle'>Westwood Coast, Costa Mesa</b></span><br>Every Wednesday and Thursday</b><br><a target='_blank' href='https://www.westwoodworld.com/orange-county/line-dancing'>Click for Schedule</a><br><b> Times Vary Per Day.</br><b>Westwood</b><br><span class='card-tag'>10+ Wednesday</span>&nbsp<span class='card-tag'>21+ Thursday</span><br><br><a target='_blank' href='https://maps.app.goo.gl/u7JRh5cQxBLJWFXW6'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/westwoodcoastoc'>Instagram</a>").addTo(all);
-theRanch.bindPopup("<span class='venuePopupTitle'>The Ranch Saloon, Anaheim</b></span><br>Every Thursday to Saturday</b><br><b> 5:30pm - Closing.</br><b>The Ranch</b><br><span class='card-tag'>18+ Thu.</span>&nbsp<span class='card-tag'>21+ Fri/Sat.</span><br><span class='card-tag'>Live Music Fri/Sat.</span><br><br><a target='_blank' href='https://maps.app.goo.gl/nBHFHvtJoWnB1RbYA'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/theranchsaloon/'>Instagram</a>").addTo(all);
-cowboyCountry.bindPopup("<span class='venuePopupTitle'>Cowboy Country, Long Beach</b></span><br>Every Wednesday and Friday-Saturday</b><br><a target='_blank' href='https://cowboycountrysaloon.com/'>Click for Schedule</a><br><b> 6:00pm - 1:00am.</br><b>Varied</b><br><span class='card-tag'>21+</span>&nbsp<span class='card-tag'>Live Music & DJ</span><br><br><a target='_blank' href='https://maps.app.goo.gl/9oaMPDRuYT71yjit9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/cowboycountrysaloon/'>Instagram</a>").addTo(all);
-inCahoots.bindPopup("<span class='venuePopupTitle'>In Cahoots, Fullerton</b></span><br>Every Wednesday</b><br><b> 7:30pm - 2:00am.</br><b>In Cahoots</b><br><span class='card-tag'>18+</span><br><br><a target='_blank' href='https://maps.app.goo.gl/uAdK8iAvq1vAwWiq9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/incahoots_fullerton/'>Instagram</a>").addTo(all);
-whiskey.bindPopup("<span class='venuePopupTitle'>Whiskey River, Norco</b></span><br>Every Tuesday through Sunday</b><br><a target='_blank' href='https://www.instagram.com/whiskeyriver_norco/'>Click for Schedule</a><br><b>Usually at 7:00pm, Times Vary.</br><b>Whiskey River</b><br><span class='card-tag'>ID Check Varies By Day</span><br><span class='card-tag'>Live Music Fri/Sat.</span><br><br><a target='_blank' href='https://maps.app.goo.gl/EetiYx8cX39pptNr9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/whiskeyriver_norco/'>Instagram</a>").addTo(all);
-rookiesSportsBar.bindPopup("<span class='venuePopupTitle'>Rookies Sports Bar, Oceanside</b></span><br>Every Friday</b><br><a target='_blank' href='https://www.instagram.com/kedroffscountry/'>Click for Schedule</a><br><b> Times Vary</br><b>Rookies Sports Bar</b><br><span class='card-tag'>All Ages</span><br><br><a target='_blank' href='https://maps.app.goo.gl/9LVAUAfPNNrRnZ487'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/iloverookies/'>Instagram</a>").addTo(all);
-seaSaltHonkyTonk.bindPopup("<span class='venuePopupTitle'>Sea Salt Honky Tonk, Huntington Beach</b></span><br>Summer Events</b><br><b> Times Vary Per Day.</br><b>Sea Salt Honky Tonk</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Free</span><br><span class='card-tag'>Next To The Beach</span><br><br><a target='_blank' href='https://maps.app.goo.gl/mahLw5GSmtQDbWhS9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/seasalt_honkytonk_atthebeach/'>Instagram</a>").addTo(all);
-montanas.bindPopup("<span class='venuePopupTitle'>Montana\'s, San Dimas</b></span><br>Every Friday and Saturday</b><br><b> 6:00pm - 1:30am.</br><b>Montana\'s</b><br><span class='card-tag'>21+</span><br><br><a target='_blank' href='https://maps.app.goo.gl/enxEiUEzNRuZC9JT9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/montanascountrynightclub/'>Instagram</a>"
-	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"montanas\")'>Watch Videos</button>").addTo(all);
-desert5spot.bindPopup("<span class='venuePopupTitle'>Desert 5 Spot, Los Angeles</b></span><br>Wednesday, Friday and Saturdays</b><br><a target='_blank' href='https://www.desertfivespot.com/la'>Click for Schedule</a><br><b> Times Vary Per Day.</br><b>Desert 5 Spot</b><br><span class='card-tag'>21+</span>&nbsp<span class='card-tag'>Free</span>&nbsp<span class='card-tag'>Rooftop Dancing</span><br><br><a target='_blank' href='https://maps.app.goo.gl/fcSMnDL8ZqDMWW3w7'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/desertfivespotla/'>Instagram</a>"
-	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"desert5spot\")'>Watch Videos</button>").addTo(all);
-eastwoodLa.bindPopup("<span class='venuePopupTitle'>Eastwood, Los Angeles</b></span><br>Certain Wednesdays, Fridays and Saturdays,</b><br><a target='_blank' href='https://www.instagram.com/eastwood.la/'>Click for Schedule</a><br><b> Times Vary Per Day.</br><b>Eastwood</b><br><span class='card-tag'>21+</span><br><br><a target='_blank' href='https://maps.app.goo.gl/HXt3oLkJQ4e9CcHW9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/eastwood.la/'>Instagram</a>").addTo(all);
-bigshotsBilliards.bindPopup("<span class='venuePopupTitle'>Bigshots Billiards, Lake Forest</b></span><br>Every Sunday, Wednesday and Thursday</b><br><a target='_blank' href='https://www.instagram.com/bigshotsbilliards/'>Click for Schedule</a><br><b> 8:00pm - 12:30am.</br><b>Bigshots Billiards</b><br><span class='card-tag'>18+</span><br><br><a target='_blank' href='https://maps.app.goo.gl/GNqFkAbSEfpqx5kE9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/bigshotsbilliards/'>Instagram</a>").addTo(all);
-momSaidYes.bindPopup("<span class='venuePopupTitle'>Mom Said Yes, Torrance</b></span><br>Every Thursday</b><br><b> 7:00pm - 11:30pm.</br><b>Mom Said Yes</b><br><span class='card-tag'>All Ages</span><br><br><a target='_blank' href='https://maps.app.goo.gl/x8UakW7dH5mg11Dy8'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/momsaidyessouthbay/'>Instagram</a>").addTo(all);
-gaslamp.bindPopup("<span class='venuePopupTitle'>Gaslamp, Long Beach</b></span><br>Every Thursday</b><br><b> 6:00pm - 12:00am.</br><b>Gaslamp</b><br><span class='card-tag'>21+</span><br><br><a target='_blank' href='https://maps.app.goo.gl/MXAmNPJ4V2fZLcDm6'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/gaslamplbc/'>Instagram</a>").addTo(all);
-havenCityMarket.bindPopup("<span class='venuePopupTitle'>Haven City, Rancho Cucamonga</b></span><br>Every Monday</b><br><b> 6:00pm - 9:30pm.</br><b>Haven City</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Free</span><br><br><a target='_blank' href='https://maps.app.goo.gl/3x2Gr9SfsJpoP9wp7'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/havencitymarket/'>Instagram</a>").addTo(all);
-mickysWeho.bindPopup("<span class='venuePopupTitle'>Micky\'s Weho, West Hollywood</b></span><br>Every Tuesday</b><br><b> 7:00pm - 12:00am.</br><b>Micky\'s Weho</b><br><span class='card-tag'>18+</span>&nbsp<span class='card-tag'>Free</span>&nbsp<span class='card-tag'>Gay Nightclub</span><br><br><a target='_blank' href='https://maps.app.goo.gl/wvhsp7o8pwr3tMDF6'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/mickysweho/'>Instagram</a>").addTo(all);
-lakesideCMF.bindPopup("<span class='venuePopupTitle'>Lakeside, Newhall</b></span><br>Almost Every Friday</b><br><a target='_blank' href='https://www.instagram.com/lakesidecmf/'>Click for Schedule</a><br><b> 7:00pm.</br><b>Lakeside</b><br><span class='card-tag'>All Ages</span><br><br><a target='_blank' href='https://maps.app.goo.gl/ZMEVWXYJThbb3Weo6'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/lakesidecmf/'>Instagram</a>").addTo(all);
-whoopAxeLakeForest.bindPopup("<span class='venuePopupTitle'>Whoop Axe, Lake Forest</b></span><br>Every Tuesday and Friday through Sunday</b><br><b> 8:00pm - 12:00am.</br><b>Whoop Axe</b><br><span class='card-tag'>14+ </span><br><br><a target='_blank' href='https://maps.app.goo.gl/pKa2DteqS7aGwUKKA'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/whoopaxe/'>Instagram</a>").addTo(all);
-renegadeCountry.bindPopup("<span class='venuePopupTitle'>Renegade Country Western, El Cajon</b></span><br>Every Wednesday with some Friday/Saturdays</b><br><b> 6:00pm - 12:00 and 2:00am.</br><b>Renegade Country Bar</b><br><span class='card-tag'>21+</span>&nbsp<span class='card-tag'>Live Music & DJ</span><br><br><a target='_blank' href='https://maps.app.goo.gl/uDT5FLXTUg2y4En7A'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/renegade_country/'>Instagram</a>").addTo(all);
-moonshineBeach.bindPopup("<span class='venuePopupTitle'>Moonshine Beach, San Diego</b></span><br>Every Tuesday with some Wednesday and Fridays</b><br><a target='_blank' href='https://www.instagram.com/moonshinebeach/'>Click for Schedule</a><br><b> 7:00pm - Closing</br><b>Moonshine Beach Bar</b><br><span class='card-tag'>21+</span><br><br><a target='_blank' href='https://maps.app.goo.gl/oWULeAwzedW2XgNJ8'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/moonshinebeach/'>Instagram</a>").addTo(all);
-moonshineFlats.bindPopup("<span class='venuePopupTitle'>Moonshine Flats, San Diego</b></span><br>Every Thursday</b><br><b> 7:00pm - 2:00am</br><b>Moonshine Flats Bar</b><br><span class='card-tag'>21+</span><br><br><a target='_blank' href='https://maps.app.goo.gl/HWNL6xFRyD3fnwBu8'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/moonshineflats/'>Instagram</a>").addTo(all);
-whiskeyGirl.bindPopup("<span class='venuePopupTitle'>Whiskey Girl, San Diego</b></span><br>Every Wednesday</b><br><b> 8:30pm - 12:30am.</br><b>Whiskey Girl</b><br><span class='card-tag'>21+</span><br><br><a target='_blank' href='https://maps.app.goo.gl/uTotyZRxvyGMQweP7'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/whiskeygirlsd/'>Instagram</a>").addTo(all);
-bnsBrewing.bindPopup("<span class='venuePopupTitle'>BNS Brewing Co., Santee</b></span><br>Every Monday</b><br><b> 6:00pm - 9:00pm</br><b>BNS Brewing Co.</b><br><span class='card-tag'>18+</span>&nbsp<span class='card-tag'>21+ Free</span><br><br><a target='_blank' href='https://maps.app.goo.gl/aLS33Sb7UmdFYvyp6'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/bnsbrewinganddistilling/'>Instagram</a>").addTo(all);
-nightLizardBrew.bindPopup("<span class='venuePopupTitle'>Night Lizard Brewing, Santa Barbara</b></span><br>On Thursdays,</b><br><a target='_blank' href='https://www.instagram.com/nightlizardbrew/'>Click for Schedule</a><br><b> 7:00pm - 11:00pm.</br><b>SB Line Dancing</b><br><span class='card-tag'>18+</span><br><br><a target='_blank' href='https://maps.app.goo.gl/A33uFNpEx59EBqSZ8'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/sb_line_dancing/'>Instagram</a>").addTo(all);
-santaBarbaraElksLodge.bindPopup("<span class='venuePopupTitle'>Santa Barbara Elks Lodge, Santa Barbara</b></span><br>Every First and Third Saturday</b><br><b> 6:00pm - 10:00pm.</br><b>Elks Lodge</b><br><span class='card-tag'>All Ages</span><br><br><a target='_blank' href='https://maps.app.goo.gl/Bnva1gx2cZcHJTSKA'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/santabarbaraelkslodge613/?hl=en'>Instagram</a>").addTo(all);
-hangar24OC.bindPopup("<span class='venuePopupTitle'>Hangar 24, Irvine</b></span><br>Every Wednesday and some Fridays</b><br><a target='_blank' href='https://www.instagram.com/hangar24brewing/'>Click for Schedule</a><br><b> Times Vary Per Day.</br><b>Hangar 24</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Free</span>&nbsp<span class='card-tag'>Outdoors</span><br><br><a target='_blank' href='https://maps.app.goo.gl/bRHUMfoDFiQ1TuFu7'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/dancin_with_nattttt/'>Instagram</a>").addTo(all);
-shindigs.bindPopup("<span class='venuePopupTitle'>Shindigs Country, Riverside</b></span><br>Every Wednesday</b><br><b> 8:00pm.</br><b>Shindigs Country</b><br><span class='card-tag'>18+</span><br><br><a target='_blank' href='https://maps.app.goo.gl/caqVm4tw1YU1jH4T7'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/shindigsriverside/'>Instagram</a>").addTo(all);
-brunosBarAndGrill.bindPopup("<span class='venuePopupTitle'>Bruno's Bar And Grill, Huntington Beach</b></span><br>Every Tuesday, Thursday, and Saturday</b><br><b> 7:00pm - 9:00pm.</br><b>Bruno's</b><br><span class='card-tag'>All Ages</span><br><br><a target='_blank' href='https://maps.app.goo.gl/K48sSwT2RxCr3qX3A'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/brunosbarandgrille/'>Instagram</a>").addTo(all);
-buckleAndBoots.bindPopup("<span class='venuePopupTitle'>Buckle And Boots, Lancaster</b></span><br>Every Wednesday through Saturday</b><br><a target='_blank' href='https://www.instagram.com/buckleandbootsav'>Click for Schedule</a><br><b> 6:00pm.</br><b>Buckle And Boots</b><br><span class='card-tag'>All Ages</span><br><br><a target='_blank' href='https://maps.app.goo.gl/nZiRHBBxYu7WXuHn9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/buckleandbootsav'>Instagram</a>").addTo(all);
-swallowsInn.bindPopup("<span class='venuePopupTitle'>Swallow\'s Inn, San Juan Capistrano</b></span><br>Every Monday and Tuesday</b><br><a target='_blank' href='https://www.instagram.com/swallowsinnsjc/'>Click for Schedule</a><br><b> Usually Starts at 6:00pm or 7:00pm.</br><b>Swallow\'s Inn</b><br><span class='card-tag'>21+</span><br><br><a target='_blank' href='https://maps.app.goo.gl/FTBi1St63gYQJqpk7'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/swallowsinnsjc/'>Instagram</a>").addTo(all);
-luckyLukeSantaClarita.bindPopup("<span class='venuePopupTitle'>Lucky Luke Brewing, Santa Clarita</b></span><br>Usually Once a Month</b><br><a target='_blank' href='https://www.instagram.com/luckylukebrewing_scv/'>Click for Schedule</a><br><b> 6:00pm - 10:00pm.</br><b>Anais Cordebard</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Free</span><br><br><a target='_blank' href='https://maps.app.goo.gl/RNURa4AJTtGvpVkC7'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/luckylukebrewing_scv/'>Instagram</a>").addTo(all);
-luckyLukePalmdale.bindPopup("<span class='venuePopupTitle'>Lucky Luke Brewing, Palmdale</b></span><br>Usually Once a Month</b><br><a target='_blank' href='https://www.instagram.com/luckylukebrewing/'>Click for Schedule</a><br><b> 6:00pm - 10:00pm.</br><b>Lucky Luke</b><br><span class='card-tag'>All Ages</span><br><br><a target='_blank' href='https://maps.app.goo.gl/yFtCRHAdnpHUbQhL7'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/luckylukebrewing/'>Instagram</a>").addTo(all);
-burbankVFW.bindPopup("<span class='venuePopupTitle'>Burbank VFW, Burbank</b></span><br>Every Third Friday of the Month</b><br><a target='_blank' href='https://www.instagram.com/burbankvfw/'>Click for Schedule</a><br><b> 8:00pm - 12:00am.</br><b>Burbank VFW</b><br><span class='card-tag'>21+</span><br><br><a target='_blank' href='https://maps.app.goo.gl/5TzxpC9ZQC6uAgdWA'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/burbankvfw/'>Instagram</a>").addTo(all);
-precinct.bindPopup("<span class='venuePopupTitle'>Precinct, Los Angeles</b></span><br>Usually Every Month</b><br><a target='_blank' href='https://www.instagram.com/djrickdominguez/'>Click for Schedule</a><br><b> 6:00pm - 9:00pm.</br><b>DJ Rick Dominguez</b><br><span class='card-tag'>21+</span>&nbsp<span class='card-tag'>Free</span>&nbsp<span class='card-tag'>Gay Nightclub</span><br><br><a target='_blank' href='https://maps.app.goo.gl/2bYeksFsThB2h6My7'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/precinctdtla/'>Instagram</a>").addTo(all);
-whiskeyRepublic.bindPopup("<span class='venuePopupTitle'>Whiskey Republic, Redlands</b></span><br>Most Wednesdays, Fridays and Sundays</b><br><a target='_blank' href='https://www.instagram.com/whiskeyrepublic.redlands/'>Click for Schedule</a><br><b> Times Vary Per Day.</br><b>Varied</b><br><span class='card-tag'>Age Checks Vary Per Day</span><br><br><a target='_blank' href='https://maps.app.goo.gl/cuDPPXcUCV3p3EEa6'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/whiskeyrepublic.redlands/'>Instagram</a>").addTo(all);
-farmakisFarms.bindPopup("<span class='venuePopupTitle'>Farmakis Farms, San Juan Capistrano</b></span><br>Every Few Weeks on Fridays</b><br><a target='_blank' href='https://www.farmakisfarms.com/'>Click for Schedule</a><br><b> 7:00pm - 10:00pm.</br><b>Marie Kelly</b><br><span class='card-tag'>16+</span>&nbsp<span class='card-tag'>Outdoors</span><br><span class='card-tag'>Online Tickets Only</span><br><br><a target='_blank' href='https://maps.app.goo.gl/vHXvgPCuKrcpgCFx8'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/farmakisfarms/'>Instagram</a>").addTo(all);
-projectBarley.bindPopup("<span class='venuePopupTitle'>Project Barley, Lomita</b></span><br>Every Friday</b><br><b> Starts at 7:00pm</br><b>Ghost Town Dancing</b><br><span class='card-tag'>All Ages</span><br><br><a target='_blank' href='https://maps.app.goo.gl/a4suXYN4CSNA3kRu9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/projectbarleybrewery/'>Instagram</a>").addTo(all);
-saddleSoreNorco.bindPopup("<span class='venuePopupTitle'>Saddle Sore, Norco</b></span><br>Every Monday and Thursday</b><br><a target='_blank' href='https://www.instagram.com/saddlesoresaloon/'>Click for Schedule</a><br><b> Mondays 6:30pm - 9:00pm, Thursdays 7:00pm - 9:30pm.</br><b>Leslie</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Free</span><br><br><a target='_blank' href='https://maps.app.goo.gl/F7z5WhiM43s7aS8a9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/saddlesoresaloon/'>Instagram</a>").addTo(all);
-secondFloor.bindPopup("<span class='venuePopupTitle'>2nd Floor, Huntington Beach</b></span><br>Every Monday</b><br><b> 9:00pm - 12:00am</br><b>2nd Floor</b><br><span class='card-tag'>All Ages until 10pm</span><br><span class='card-tag'>18+ until 12am</span>&nbsp<span class='card-tag'>Free</span><br><br><a target='_blank' href='https://maps.app.goo.gl/YyWad6EGJUiyT7AW8'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/2nd_floor_hb/'>Instagram</a>").addTo(all);
-mavericksClub.bindPopup("<span class='venuePopupTitle'>Mavericks Beach Club, San Diego</b></span><br>Every Thursday</b><br><b> 7:00pm - Close</br><b>Boot Scootin' Phillip & DJs</b><br><span class='card-tag'>21+</span>&nbsp<span class='card-tag'>Free</span><br><br><a target='_blank' href='https://maps.app.goo.gl/PPgBFZjA6neXKwaYA'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/mavericksbeachclub/'>Instagram</a>").addTo(all);
-maverickSaloon.bindPopup("<span class='venuePopupTitle'>Maverick Saloon, Norco</b></span><br>Every Friday and Saturday</b><br><a target='_blank' href='https://www.instagram.com/themavericksaloon/'>Click for Schedule</a><br><b> Usually 6:00pm - 9:00pm</br><b>Varied</b><br><span class='card-tag'>21+</span>&nbsp<span class='card-tag'>Free</span><br><br><a target='_blank' href='https://maps.app.goo.gl/h2s69mTcELRP5vtm9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/themavericksaloon/'>Instagram</a>").addTo(all);
-alesmithBrewing.bindPopup("<span class='venuePopupTitle'>Alesmith Brewing, San Diego</b></span><br>Every Monday</b><br><b> 6:00pm - 9:00pm</br><b>Varied</b><br><span class='card-tag'>All Ages</span><br><span class='card-tag'>Free Drink With Entry</span><br><br><a target='_blank' href='https://maps.app.goo.gl/RuFCi9TSAQ2vhEQR8'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/alesmithbrewing/'>Instagram</a>").addTo(all);
-inzaneBrewing.bindPopup("<span class='venuePopupTitle'>Inzane Brewing, San Diego</b></span><br>Every Sunday and Thursday</b><br><b>Sundays 3pm - 10pm,<br>Thursdays 6pm - 10pm.</br><b>Varied</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Early Lessons</span><br><br><a target='_blank' href='https://maps.app.goo.gl/ZmrxWWgamSFEfYdTA'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/inzane_brewing/'>Instagram</a>").addTo(all);
-losGlobos.bindPopup("<span class='venuePopupTitle'>Los Globos, Los Angeles</b></span><br>Every Monday</b><br><b>8:00pm - 12:00am.</br><b>Stud Country</b><br><span class='card-tag'>21+</span>&nbsp<span class='card-tag'>Queer Line Dancing</span><br><br><a target='_blank' href='https://maps.app.goo.gl/hqFX6ZsLZoMDPbGQ6'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/stud.country/'>Instagram</a>").addTo(all);
-theParamount.bindPopup("<span class='venuePopupTitle'>The Paramount,<br>Los Angeles</b></span><br>Every Thursday</b><br><b>8:00pm - 12:00am.</br><b>Stud Country</b><br><span class='card-tag'>21+</span>&nbsp<span class='card-tag'>Queer Line Dancing</span><br><br><a target='_blank' href='https://maps.app.goo.gl/saKX7QZg4dZXEjM98'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/stud.country/'>Instagram</a>").addTo(all);
-secondPCH.bindPopup("<span class='venuePopupTitle'>2ND & PCH, Long Beach</b></span><br>Every 2nd Wednesday</b><br><b>6:00pm - 7:30pm.</br><b>DB Dance Fitness</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Outdoors</span><br><span class='card-tag'>Beginner Friendly</span><br><br><a target='_blank' href='https://maps.app.goo.gl/sAYtXUt3RE88QPZP7'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/db.dancefitness/'>Instagram</a>").addTo(all);
-creekside.bindPopup("<span class='venuePopupTitle'>The Creekside, Santa Barbara</b></span><br>Every Wednesday</b><br><b>Starts at 7:30pm</br><b>Varied</b><br><span class='card-tag'>18+</span><br><br><a target='_blank' href='https://maps.app.goo.gl/4d9e6irWTwQQBmSf6'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/thecreeksidesb/'>Instagram</a>").addTo(all);
-theBarn.bindPopup("<span class='venuePopupTitle'>The Barn, Santa Rosa Valley</b></span><br>Every Monday</b><br><b> 7:00pm - 9:00pm.</br><b>Francie Broughton</b><br><span class='card-tag'>All Ages</span><br><br><a target='_blank' href='https://maps.app.goo.gl/eFRhD1m6EMC8hxki9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.facebook.com/francie.broughton'>Facebook</a>").addTo(all);
-shootersBarHemet.bindPopup("<span class='venuePopupTitle'>Shooters Bar, Hemet</b></span><br>Every 1st and 3rd Tuesday,</b><br><a target='_blank' href='https://www.instagram.com/hemetlinedancing/'>Click for Schedule</a><br><b>5:00pm - 10:00pm.</br><b>Hemet Line Dancing</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Free</span><br><br><a target='_blank' href='https://maps.app.goo.gl/JZzGbiDraATMeFi88'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/hemetlinedancing/'>Instagram</a>").addTo(all);
-tahquitzPines.bindPopup("<span class='venuePopupTitle'>Tahquitz Pines, Idyillwild</b></span><br>Every 2nd and 4th Tuesday,</b><br><b>6:00pm - 8:00pm.</br><b>Tahquitz Pines Line Dancing</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Free</span><br><span class='card-tag'>Beginner Friendly</span><br><br><a target='_blank' href='https://maps.app.goo.gl/iNfhw29DEnzUMPS68'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.facebook.com/groups/574660631825190/'>Facebook</a>").addTo(all);
-luckyStrikeMoorpark.bindPopup("<span class='venuePopupTitle'>Lucky Strike, Moorpark</b></span><br>Every Tuesday</b><br><b> 6:00pm - 11:00pm.</br><b>DJ Xenia</b><br><span class='card-tag'>All Ages</span><br><br><a target='_blank' href='https://maps.app.goo.gl/dcnAnNj6H3bXKwjQ6'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/xenyeehaw/'>Instagram</a>"
-	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"luckystrikemoorpark\")'>Watch Videos</button>").addTo(all);
-hangar24Riverside.bindPopup("<span class='venuePopupTitle'>Hangar 24, Riverside</b></span><br>Wednesdays, some Friday and Saturdays</b><br><a target='_blank' href='https://hangar24brewing.com/taprooms/riverside/'>Click for Schedule</a><br><b>8:30pm - 11:30pm</br><b>Leslie</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Free</span><br><br><a target='_blank' href='https://maps.app.goo.gl/nmsZgJZ2oAEmg5PZA'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/hangar24riverside/'>Instagram</a>").addTo(all);
-theArena.bindPopup("<span class='venuePopupTitle'>The Arena, Simi Valley</b></span><br>Most Sundays,</b><br><a target='_blank' href='https://www.instagram.com/xenyeehaw/'>Click for Schedule</a><br><b>6:00pm - 10:00pm</br><b>DJ Xenia</b><br><span class='card-tag'>All Ages</span><br><br><a target='_blank' href='https://maps.app.goo.gl/2CVEUyz5mSYkQCF98'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/xenyeehaw/'>Instagram</a>"
-	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"thearena\")'>Watch Videos</button>").addTo(all);
-bloomRanch.bindPopup("<span class='venuePopupTitle'>Bloom Ranch, Acton</b></span><br>Every Last Saturday of The Month,</b><br><a target='_blank' href='https://www.instagram.com/dancing_with_katrina/'>Click for Schedule</a><br><b>3:00pm - 6:00pm</br><b>Varied DJs & Instructors</b><br><span class='card-tag'>All Ages</span>&nbsp<span class='card-tag'>Outdoors</span><br><br><a target='_blank' href='https://maps.app.goo.gl/PA5ZNHkTSpXQwHNo9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/dancing_with_katrina/'>Instagram</a>"
-	+ "<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\"bloomranch\")'>Watch Videos</button>").addTo(all);
-breakers.bindPopup("<span class='venuePopupTitle'>Breakers Sports Bar, Thousand Oaks</b></span><br>Every Friday</b><br><b>6:30pm - 12:00am</br><b>DJ Josh & DI Dev</b><br><span class='card-tag'>All Ages</span><br><span class='card-tag'>Under 18 With A Parent</span><br><br><a target='_blank' href='https://maps.app.goo.gl/Wdij1wQXYFm4iRTWA'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/dancingwithdev5678/'>Instagram</a>").addTo(all);
-santaclaritaathleticclub.bindPopup("<span class='venuePopupTitle'>Santa Clarita Athletic Club, Newhall</b></span><br>Every Monday</b><br><a target='_blank' href='https://www.instagram.com/dancing_with_katrina/'>Click for Schedule</a><br><b>8:00pm - 10:30pm</br><b>Dancing With Katrina</b><br><span class='card-tag'>All Ages</span><br><span class='card-tag'>Line Dance Lessons at 6:30pm</span><br><br><a target='_blank' href='https://maps.app.goo.gl/nDZ2JgEEGMacL2L36'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.instagram.com/dancing_with_katrina/'>Instagram</a>").addTo(all);
-sunlandVintage.bindPopup("<span class='venuePopupTitle'>Sunland Vintage Winery, Thousand Oaks</b></span><br>Every Few Tuesdays</b><br><a target='_blank' href='https://www.facebook.com/profile.php?id=61591496595702'>Click for Schedule</a><br><b>6:00pm - 9:00pm</br><b>Tori Hussey</b><br><span class='card-tag'>Lessons from 6-7pm</span><br><br><a target='_blank' href='https://maps.app.goo.gl/wiL4jVdYSM58kuMS9'>Google Maps</a><a style='color: black;'>&nbsp|&nbsp</a><a target='_blank' href='https://www.facebook.com/profile.php?id=61591496595702'>Facebook</a>").addTo(all);
-
 var currentZoom = map.getZoom();
 
 map.on('zoomend', function (e) {
@@ -1215,565 +336,7 @@ map.on('zoomend', function (e) {
 
 var markerZoomLevel = 12;
 
-canyon.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-davenbusters.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-tarantulahill.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else if (currentZoom == 12 || currentZoom == 13)
-    map.setView(e.target.getLatLng());
-	
-});
-
-cowboyPalace.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-});
-
-santaClaritaSportsCenter.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-
-
-redEngine.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-venturaMusicHall.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-conejoValleyLodge.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-magnavinoCellars.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-streyCellars.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-danceCreations.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-grillOnTheGreen.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-}); 
-
-stampede.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-westwoodCoast.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-theRanch.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-cowboyCountry.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-inCahoots.on('click', function(e){
-	if (currentZoom < 12)
-    map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-whiskey.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-rookiesSportsBar.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-seaSaltHonkyTonk.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-montanas.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-desert5spot.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-eastwoodLa.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-bigshotsBilliards.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-momSaidYes.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-gaslamp.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-havenCityMarket.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-mickysWeho.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-lakesideCMF.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-whoopAxeLakeForest.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-renegadeCountry.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-moonshineBeach.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-moonshineFlats.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-whiskeyGirl.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-bnsBrewing.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-nightLizardBrew.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-santaBarbaraElksLodge.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-hangar24OC.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-shindigs.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-brunosBarAndGrill.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-buckleAndBoots.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-swallowsInn.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-luckyLukeSantaClarita.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-luckyLukePalmdale.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-burbankVFW.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-precinct.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-whiskeyRepublic.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-farmakisFarms.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-projectBarley.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-saddleSoreNorco.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-secondFloor.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-mavericksClub.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-maverickSaloon.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-alesmithBrewing.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-inzaneBrewing.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-losGlobos.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-theParamount.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-secondPCH.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-creekside.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-theBarn.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-shootersBarHemet.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-tahquitzPines.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-luckyStrikeMoorpark.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-hangar24Riverside.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-theArena.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-bloomRanch.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-		map.setView(e.target.getLatLng());
-
-});
-
-breakers.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-santaclaritaathleticclub.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
-sunlandVintage.on('click', function(e){
-	if (currentZoom < 12)
-    	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
-	map.setView(e.target.getLatLng());
-
-});
-
 	</script>
-	
-<!--script type="text/javascript" src="navigation.js"></script!-->
-
 
 </body>
-
-
 </html>

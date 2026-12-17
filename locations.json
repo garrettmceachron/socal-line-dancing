@@ -102,23 +102,6 @@
 		}
 	},
 	{
-		"name": "Ventura Music Hall",
-		"city": "Ventura",
-		"day": "Fridays or Saturdays About Once Every Few Months,",
-		"time": " 8:00pm - 12:00am.",
-		"host": "Neon Moon Country Party",
-		"tags": ["18+"],
-		"latlng": "34.2745958,-119.2730939,105",
-		"mapLink": "https://maps.app.goo.gl/wgS5m9yUEXPNpNUE7",
-		"locationLink": "https://www.instagram.com/neonmooncountryparty/",
-		"scheduleLink": "https://www.venturamusichall.com/events",
-		"videoID": "7677792857721179422/dancinwithaj",
-		"marker": {
-			"direction": "bottom",
-			"offset": "-16, 25"
-		}
-	},
-	{
 		"name": "Conejo Valley Lodge #807",
 		"city": "Thousand Oaks",
 		"day": "Every Thursday",
@@ -137,7 +120,7 @@
 	{
 		"name": "Magnavino Cellars",
 		"city": "Oxnard",
-		"day": "Monthly on Fridays,",
+		"day": "Once a Month on Fridays,",
 		"time": " 7:00pm - 10:00pm.",
 		"host": "Varied (Older Live Country Style)",
 		"tags": ["Live Music (Older Country)"],
@@ -310,22 +293,6 @@
 		"marker": {
 			"direction": "bottom",
 			"offset": "-15, 36"
-		}
-	},
-	{
-		"name": "Sea Salt Honky Tonk",
-		"city": "Huntington Beach",
-		"day": "Summer Events",
-		"time": " Times Vary Per Day.",
-		"host": "Sea Salt Honky Tonk",
-		"tags": ["All Ages", "Free", "Next To The Beach"],
-		"latlng": "33.69954130023638, -118.05150755492039",
-		"mapLink": "https://maps.app.goo.gl/mahLw5GSmtQDbWhS9",
-		"locationLink": "https://www.instagram.com/seasalt_honkytonk_atthebeach/",
-		"scheduleLink": "",
-		"marker": {
-			"direction": "bottom",
-			"offset": "-15, 26"
 		}
 	},
 	{
@@ -573,14 +540,14 @@
 	{
 		"name": "Night Lizard Brewing",
 		"city": "Santa Barbara",
-		"day": "On Thursdays,",
+		"day": "Every Thursdays",
 		"time": " 7:00pm - 11:00pm.",
 		"host": "SB Line Dancing",
 		"tags": ["18+"],
 		"latlng": "34.417834583130706, -119.69723217213578",
 		"mapLink": "https://maps.app.goo.gl/A33uFNpEx59EBqSZ8",
 		"locationLink": "https://www.instagram.com/sb_line_dancing/",
-		"scheduleLink": "https://www.instagram.com/nightlizardbrew/",
+		"scheduleLink": "",
 		"marker": {
 			"direction": "bottom",
 			"offset": "-15, 26"
@@ -637,7 +604,7 @@
 	{
 		"name": "Bruno's",
 		"city": "Huntington Beach",
-		"day": "Every Tuesday, Thursday, and Saturday",
+		"day": "Every Tuesday and Saturday",
 		"time": " 7:00pm - 9:00pm.",
 		"host": "Bruno's",
 		"tags": ["All Ages"],
@@ -670,7 +637,7 @@
 		"name": "Swallow's Inn",
 		"city": "San Juan Capistrano",
 		"day": "Every Monday and Tuesday",
-		"time": " Usually Starts at 6:00pm or 7:00pm.",
+		"time": " 6:00pm - 11:00pm.",
 		"host": "Swallow's Inn",
 		"tags": ["21+"],
 		"latlng": "33.501183953866786, -117.66249747613728",
@@ -801,7 +768,7 @@
 		"time": " Mondays 6:30pm - 9:00pm, Thursdays 7:00pm - 9:30pm.",
 		"host": "Leslie",
 		"tags": ["All Ages", "Free"],
-		"latlng": "33.93873940337182, -117.52906257326853",
+		"latlng": "33.93872810737509, -117.52906380311344",
 		"mapLink": "https://maps.app.goo.gl/F7z5WhiM43s7aS8a9",
 		"locationLink": "https://www.instagram.com/saddlesoresaloon/",
 		"scheduleLink": "https://www.instagram.com/saddlesoresaloon/",
@@ -845,14 +812,14 @@
 	{
 		"name": "Maverick Saloon",
 		"city": "Norco",
-		"day": "Every Friday and Saturday",
-		"time": " Usually 6:00pm - 9:00pm",
+		"day": "Select Saturdays",
+		"time": " Usually 6:00pm - 8:00pm",
 		"host": "Varied",
 		"tags": ["21+", "Free"],
 		"latlng": "33.93785442434831, -117.55694762813357",
 		"mapLink": "https://maps.app.goo.gl/h2s69mTcELRP5vtm9",
 		"locationLink": "https://www.instagram.com/themavericksaloon/",
-		"scheduleLink": "https://www.instagram.com/themavericksaloon/",
+		"scheduleLink": "https://www.mavericksaloon.com/event-calendar/",
 		"marker": {
 			"direction": "bottom",
 			"offset": "-15, 56"
@@ -893,14 +860,14 @@
 	{
 		"name": "Los Globos",
 		"city": "Los Angeles",
-		"day": "Every Monday",
+		"day": "Every Few Mondays,",
 		"time": "8:00pm - 12:00am.",
 		"host": "Stud Country",
 		"tags": ["21+", "Queer Line Dancing"],
 		"latlng": "34.083918817804566, -118.2743400917164",
 		"mapLink": "https://maps.app.goo.gl/hqFX6ZsLZoMDPbGQ6",
 		"locationLink": "https://www.instagram.com/stud.country/",
-		"scheduleLink": "",
+		"scheduleLink": "https://www.instagram.com/stud.country/",
 		"marker": {
 			"direction": "bottom",
 			"offset": "-15, 26"
@@ -908,7 +875,7 @@
 	},
 	{
 		"name": "The Paramount",
-		"city": "br>Los Angeles",
+		"city": "Los Angeles",
 		"day": "Every Thursday",
 		"time": "8:00pm - 12:00am.",
 		"host": "Stud Country",
@@ -936,22 +903,6 @@
 		"marker": {
 			"direction": "bottom",
 			"offset": "-15, 46"
-		}
-	},
-	{
-		"name": "The Creekside",
-		"city": "Santa Barbara",
-		"day": "Every Wednesday",
-		"time": "Starts at 7:30pm",
-		"host": "Varied",
-		"tags": ["18+"],
-		"latlng": "34.44005225414766, -119.77178253116142",
-		"mapLink": "https://maps.app.goo.gl/4d9e6irWTwQQBmSf6",
-		"locationLink": "https://www.instagram.com/thecreeksidesb/",
-		"scheduleLink": "",
-		"marker": {
-			"direction": "top",
-			"offset": "-15, -11"
 		}
 	},
 	{
@@ -1022,9 +973,9 @@
 	{
 		"name": "Hangar 24",
 		"city": "Riverside",
-		"day": "Wednesdays, some Friday and Saturdays",
+		"day": "Wednesdays and select Saturdays",
 		"time": "8:30pm - 11:30pm",
-		"host": "Leslie",
+		"host": "Varied",
 		"tags": ["All Ages", "Free"],
 		"latlng": "33.956571771798686, -117.33170367481638",
 		"mapLink": "https://maps.app.goo.gl/nmsZgJZ2oAEmg5PZA",
@@ -1055,7 +1006,7 @@
 	{
 		"name": "Bloom Ranch",
 		"city": "Acton",
-		"day": "Every Last Saturday of The Month,",
+		"day": "Most Last Saturdays of The Month,",
 		"time": "3:00pm - 6:00pm",
 		"host": "Varied DJs & Instructors",
 		"tags": ["All Ages", "Outdoors"],
@@ -1067,22 +1018,6 @@
 		"marker": {
 			"direction": "bottom",
 			"offset": "-15, 26"
-		}
-	},
-	{
-		"name": "Breakers Sports Bar",
-		"city": "Thousand Oaks",
-		"day": "Every Friday",
-		"time": "6:30pm - 12:00am",
-		"host": "DJ Josh & DI Dev",
-		"tags": ["All Ages", "Under 18 With A Parent"],
-		"latlng": "34.18359085604829, -118.8741983463661",
-		"mapLink": "https://maps.app.goo.gl/Wdij1wQXYFm4iRTWA",
-		"locationLink": "https://www.instagram.com/dancingwithdev5678/",
-		"scheduleLink": "",
-		"marker": {
-			"direction": "top",
-			"offset": "-15, -15"
 		}
 	},
 	{
@@ -1115,6 +1050,150 @@
 		"marker": {
 			"direction": "top",
 			"offset": "-15, 0"
+		}
+	},
+	{
+		"name": "Venice West",
+		"city": "Venice",
+		"day": "Once a Month On Tuesday and Thursdays,",
+		"time": "Starts at 7:30pm.",
+		"host": "Serena Smith & Sarah Sluder",
+		"tags": ["21+"],
+		"latlng": "33.99633460377825, -118.45783106627559",
+		"mapLink": "https://maps.app.goo.gl/xcQbwDLjcp6BMF5s7",
+		"locationLink": "https://www.instagram.com/venice_western/",
+		"scheduleLink": "https://www.instagram.com/venice_western/",
+		"marker": {
+			"direction": "bottom",
+			"offset": "-16, 30"
+		}
+	},
+	{
+		"name": "Inn At The Mission",
+		"city": "San Juan Capistrano",
+		"day": "Every Thursday",
+		"time": "6:00pm - 8:00pm.",
+		"host": "Varied",
+		"tags": ["All Ages"],
+		"latlng": "33.50188397662445, -117.66099457083303",
+		"mapLink": "https://maps.app.goo.gl/adgGiEuU7HLdorgx9",
+		"locationLink": "https://www.instagram.com/innatthemissionsjc/",
+		"scheduleLink": "",
+		"marker": {
+			"direction": "top",
+			"offset": "-16, -6"
+		}
+	},
+	{
+		"name": "Selma's Pizzeria",
+		"city": "Ladera Ranch",
+		"day": "Every Second and Fourth Sunday,",
+		"time": "6:00pm - 9:00pm.",
+		"host": "Varied",
+		"tags": ["All Ages"],
+		"latlng": "33.56249232084347, -117.6478238142568",
+		"mapLink": "https://maps.app.goo.gl/FipogA4chycHTVBw5",
+		"locationLink": "https://www.instagram.com/selmaspizzeria",
+		"scheduleLink": "https://www.instagram.com/selmaspizzeria",
+		"marker": {
+			"direction": "bottom",
+			"offset": "-16, 30"
+		}
+	},
+	{
+		"name": "High Horse Saloon",
+		"city": "Fullerton",
+		"day": "Every Thursday",
+		"time": "8:00pm - 10:00pm.",
+		"host": "Varied",
+		"tags": ["21+", "Free", "Under 21 with an adult 21+"],
+		"latlng": "33.87074049439255, -117.92408381903505",
+		"mapLink": "https://maps.app.goo.gl/pPwaFUvgGiTttsJm7",
+		"locationLink": "https://www.instagram.com/highhorseoc/",
+		"scheduleLink": "",
+		"marker": {
+			"direction": "bottom",
+			"offset": "-16, 30"
+		}
+	},
+	{
+		"name": "Goody's Tavern",
+		"city": "San Clemente",
+		"day": "Every Wednesday",
+		"time": "Starts at 7:00pm",
+		"host": "Varied",
+		"tags": ["21+"],
+		"latlng": "33.42671078729272, -117.61215085688971",
+		"mapLink": "https://maps.app.goo.gl/7qNk8mn7kFkX5Mh88",
+		"locationLink": "https://www.instagram.com/goodystavern/",
+		"scheduleLink": "https://www.instagram.com/goodystavern/",
+		"marker": {
+			"direction": "bottom",
+			"offset": "-16, 30"
+		}
+	},
+	{
+		"name": "Deep End Live",
+		"city": "Redondo Beach",
+		"day": "Every Wednesday",
+		"time": "Starts at 7:30pm",
+		"host": "Varied",
+		"tags": ["21+", "Live Music", "Aquatic Underground Bar"],
+		"latlng": "33.838921333849186, -118.39095902396244",
+		"mapLink": "https://maps.app.goo.gl/neLFp7q8Seesxy7m7",
+		"locationLink": "https://www.instagram.com/deep.end.live/",
+		"scheduleLink": "https://deependlive.com/",
+		"marker": {
+			"direction": "bottom",
+			"offset": "-16, 30"
+		}
+	},
+	{
+		"name": "Wyatt's Grill & Saloon",
+		"city": "Big Bear Lake",
+		"day": "Every Wednesday",
+		"time": "4:00pm - 10:00pm",
+		"host": "Varied",
+		"tags": ["All Ages", "Free"],
+		"latlng": "34.26100127171691, -116.86714496631573",
+		"mapLink": "https://maps.app.goo.gl/pswpH1L5A8pdMqJHA",
+		"locationLink": "https://www.facebook.com/Wyattsbigbear/",
+		"scheduleLink": "",
+		"marker": {
+			"direction": "bottom",
+			"offset": "-16, 30"
+		}
+	},
+	{
+		"name": "Long Beach Beer Lab",
+		"city": "Long Beach",
+		"day": "Every Fourth Sunday,",
+		"time": "6:00pm - 8:30pm",
+		"host": "Cindi Massengale",
+		"tags": ["All Ages", "Free"],
+		"latlng": "33.80419711086599, -118.1987042411519",
+		"mapLink": "https://maps.app.goo.gl/8Xo6sn7o3to6uy8m6",
+		"locationLink": "https://www.instagram.com/dancewithcindi/",
+		"scheduleLink": "https://www.instagram.com/dancewithcindi/",
+		"marker": {
+			"direction": "bottom",
+			"offset": "-16, 30"
+		}
+	},
+	{
+		"name": "All Seasons Brewing",
+		"city": "Los Angeles",
+		"day": "Every second and last Monday of the month,",
+		"time": "8:00pm - 11:00pm",
+		"host": "Boots and Bows Dance",
+		"tags": ["21+", "Free"],
+		"latlng": "34.0602832168022, -118.34458757070146",
+		"mapLink": "https://maps.app.goo.gl/VSxA6hqM1TVncq8w6",
+		"locationLink": "https://www.instagram.com/allseasonbrewing/",
+		"scheduleLink": "https://www.instagram.com/bootsandbowsdance/",
+		"marker": {
+			"direction": "bottom",
+			"offset": "-16, 30"
 		}
 	}
 ]

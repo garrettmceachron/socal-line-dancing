@@ -49,7 +49,9 @@
 </style>
 
 <script>
-	
+
+var markerZoomLevel = 12;
+
 async function getData() {
   const url = "locations.json";
   try {
@@ -114,10 +116,11 @@ var markerZoom = `
   ` + lowercaseTitle + `.on('click', function(e){
 	if (currentZoom < 12)
     	map.setView(e.target.getLatLng(), markerZoomLevel);
-	else  if (currentZoom == 12 || currentZoom == 13)
+	else  if (currentZoom >= markerZoomLevel)
 		map.setView(e.target.getLatLng());
 
 });`;
+			
 
 
 var tooltip = lowercaseTitle + ".bindTooltip('" + jsonObject.name.replaceAll("'", "\\'") + "', { permanent: true, direction: '" + jsonObject.marker.direction + "', offset: [" + jsonObject.marker.offset + "] });"
@@ -221,7 +224,7 @@ function loadVideo(videoURL) {
 	 <button type="button" class="ShowNames" onclick="showNames();"> Toggle Venue Names </button>
 	 <br><br><br><br>
 	 <b class="homeParagraph" style="position: fixed; left: 25px; top: 50px;">Updated 2026 - Subject to Change</b>
-	 <img id="baseMapImage" src="images/satelliteMap.png" onclick="nextBaseMap();" style="position: fixed; z-index: 1; width: 100px; border: 4px solid gray; top: 175px; right: 20px; cursor: pointer;">
+	 <img id="baseMapImage" src="images/satelliteMap.png" onclick="nextBaseMap();" style="position: fixed; z-index: 1; width: 95px; border: 4px solid gray; top: 175px; right: 20px; cursor: pointer;">
 	 <div id="popupDiv" style="display: none; background-color: black; opacity: 0.6; width: 100%; height: 100%; position: fixed; top: 0px; z-index: 99999999999;" onclick="document.getElementById('mediaPlayer').src='null'; document.getElementById('popupDiv').style.display = 'none';"></div>
 <dialog id="my-dialog" popover style="background-image: linear-gradient(to top, black, #211e24); color: white;">
 <p id="dialogTitle" style="font-size: 22px; text-decoration: underline; font-weight: 650; color: white;">Dave & Busters<br>Thousand Oaks, CA</p>
@@ -296,10 +299,12 @@ function nextBaseMap() {
 	map.removeLayer(ersiSatelliteMap);
 
 	if (currentMapImage.includes("images/satelliteMap.png")) {
+		markerZoomLevel = 15;
 		baseMaps["ERSISatelliteMap"].addTo(map);
 		document.getElementById("baseMapImage").src = "images/openStreetMaps.png";		
 	}
 	else {
+		markerZoomLevel = 12;
 		baseMaps["OpenStreetMapGI"].addTo(map);
 		document.getElementById("baseMapImage").src = "images/satelliteMap.png";	
 	}
@@ -342,8 +347,6 @@ map.on('zoomend', function (e) {
 	var zoom = (e.target._zoom);
 	currentZoom = map.getZoom();
 });
-
-var markerZoomLevel = 12;
 
 	</script>
 

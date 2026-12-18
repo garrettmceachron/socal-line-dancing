@@ -298,7 +298,7 @@ function nextBaseMap() {
 	map.removeLayer(ersiSatelliteMap);
 
 	if (currentMapImage.includes("images/satelliteMap.png")) {
-		markerZoomLevel = 17;
+		markerZoomLevel = 16;
 		baseMaps["ERSISatelliteMap"].addTo(map);
 		document.getElementById("baseMapImage").src = "images/openStreetMaps.png";		
 	}

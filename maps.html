@@ -114,7 +114,7 @@ var locationPopup;
 
 var markerZoom = `
   ` + lowercaseTitle + `.on('click', function(e){
-	if (currentZoom < 12)
+	if (currentZoom < markerZoomLevel)
     	map.setView(e.target.getLatLng(), markerZoomLevel);
 	else  if (currentZoom >= markerZoomLevel)
 		map.setView(e.target.getLatLng());
@@ -299,7 +299,7 @@ function nextBaseMap() {
 	map.removeLayer(ersiSatelliteMap);
 
 	if (currentMapImage.includes("images/satelliteMap.png")) {
-		markerZoomLevel = 15;
+		markerZoomLevel = 16;
 		baseMaps["ERSISatelliteMap"].addTo(map);
 		document.getElementById("baseMapImage").src = "images/openStreetMaps.png";		
 	}

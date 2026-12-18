@@ -178,7 +178,7 @@ function loadVideo(videoURL) {
 			}
 			
 				document.getElementById('dialogTitle').innerHTML = keys.name + "<br>" + keys.city + ", CA" + "<br>Video by <a href='https://www.tiktok.com/@" + videoURLObject[1] + "/video/" + videoURLObject[0] + "' target='_blank'>@" + videoURLObject[1] + " <img src='images/open_in_new_24dp_5985E1_FILL0_wght400_GRAD0_opsz24.svg' style='width: 20px;'></a>";
-				document.getElementById("acceptCookiesPolicy").onclick = function(){localStorage.setItem("cookies", "1"); loadVideo(venueName);};
+				document.getElementById("acceptCookiesPolicy").onclick = function(){localStorage.setItem("cookies", "1"); loadVideo(videoURL);};
 				}	
 			  }
 			})

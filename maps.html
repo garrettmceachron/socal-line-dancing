@@ -99,7 +99,7 @@ var locationPopup;
 	var videoButton = "";
 	
 	if (jsonObject.videoID != undefined)
-		videoButton = `<br><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\\"` + jsonObject.videoID + `\\")'>Watch Videos</button>`;
+		videoButton = `<br><span style='line-height: 2.4'>&nbsp</span><button popovertarget='my-dialog' class='videoButton' onclick='loadVideo(\\"` + jsonObject.videoID + `\\")'>Watch Videos</button>`;
 
 	var locationLinkReference = jsonObject.locationLink.substring(jsonObject.locationLink.indexOf("https://www.") + 12, jsonObject.locationLink.indexOf(".com"));
 		locationLinkReference = locationLinkReference.charAt(0).toUpperCase() + locationLinkReference.substring(1);
@@ -219,12 +219,12 @@ function loadVideo(videoURL) {
 <center>	
 	 <div id="map" class="map quickFadeIn" class="leaflet-container leaflet-touch leaflet-fade-anim leaflet-grab leaflet-touch-drag leaflet-touch-zoom"></div>
 
-	 <br><br>
+	 <br>
 	 <button type="button" class="NearMeButton" onclick="NearMe();">Locate Near Me </button>
 	 <button type="button" class="ShowNames" onclick="showNames();"> Toggle Venue Names </button>
 	 <br><br><br><br>
 	 <b class="homeParagraph" style="position: fixed; left: 25px; top: 50px;">Updated 2026 - Subject to Change</b>
-	 <img id="baseMapImage" src="images/satelliteMap.png" onclick="nextBaseMap();" style="position: fixed; z-index: 1; width: 95px; border: 4px solid gray; top: 175px; right: 20px; cursor: pointer;">
+	 <img id="baseMapImage" src="images/satelliteMap.png" onclick="nextBaseMap();" style="position: fixed; z-index: 1; width: 85px; border: 4px solid gray; top: 175px; right: 20px; cursor: pointer;">
 	 <div id="popupDiv" style="display: none; background-color: black; opacity: 0.6; width: 100%; height: 100%; position: fixed; top: 0px; z-index: 99999999999;" onclick="document.getElementById('mediaPlayer').src='null'; document.getElementById('popupDiv').style.display = 'none';"></div>
 <dialog id="my-dialog" popover style="background-image: linear-gradient(to top, black, #211e24); color: white;">
 <p id="dialogTitle" style="font-size: 22px; text-decoration: underline; font-weight: 650; color: white;">Dave & Busters<br>Thousand Oaks, CA</p>

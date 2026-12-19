@@ -691,7 +691,7 @@ animation: dropdownAnimation 0.4s;
 	font-size: 20px;
 	border-radius: 6px;
 	position: fixed;
-	bottom: 100px;
+	bottom: 67.5px;
 	left: 40%;
 	
 }
@@ -761,7 +761,7 @@ font-size: 20px;
 	font-size: 20px;
 	border-radius: 6px;
 	position: fixed;
-	bottom: 100px;
+	bottom: 67.5px;
 	transform: (0, 0%);
 	
 }
